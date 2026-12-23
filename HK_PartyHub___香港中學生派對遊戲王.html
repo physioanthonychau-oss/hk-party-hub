@@ -1,0 +1,4000 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HK PartyHub" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" content="#25076B" />
+  <title>HK PartyHub 🎉 香港中學生派對遊戲王</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --kahoot-purple: #46178F;
+      --kahoot-deep: #25076B;
+      --kahoot-red: #E21B3C;
+      --kahoot-blue: #1368CE;
+      --kahoot-yellow: #D89E00;
+      --kahoot-green: #26890C;
+    }
+    html {
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior-y: none;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'PingFang HK', 'Inter', 'Noto Sans TC', sans-serif;
+      background: radial-gradient(circle at 15% 15%, #5b21b6 0%, #3b0764 55%, #1e0542 100%);
+      color: #ffffff;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-overflow-scrolling: touch;
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    button, a, select, input, label {
+      touch-action: manipulation;
+    }
+    input, select, textarea {
+      font-size: 16px !important; /* Prevent iOS Safari auto-zoom on focus */
+    }
+    .ios-header {
+      padding-top: env(safe-area-inset-top);
+      background: rgba(24, 8, 58, 0.78);
+      backdrop-filter: saturate(180%) blur(22px);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
+    }
+    .ios-tabbar {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+      background: rgba(20, 6, 52, 0.86);
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+    }
+    .ios-sheet {
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    }
+    .tap-target {
+      min-height: 44px;
+    }
+    .kahoot-btn {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+    .kahoot-btn:active {
+      transform: translateY(3px);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .glass-dark {
+      background: rgba(18, 6, 46, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .pop-in {
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .zoom-viewport img {
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    #qrcode img, #qrcode canvas {
+      margin: 0 auto;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-yellow-400 selection:text-purple-950">
+
+  <!-- ==================== PARTICIPANT QR TERMINAL JOIN GATE (QR-ONLY) ==================== -->
+  <div id="authGate" class="fixed inset-0 z-50 hidden items-center justify-center bg-gradient-to-br from-[#3b0764] via-[#25076B] to-[#120336] p-4 overflow-y-auto">
+    <div class="w-full max-w-md glass-card rounded-[2rem] p-6 sm:p-8 shadow-2xl space-y-5 pop-in my-auto">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-indigo-600 flex items-center justify-center shadow-xl font-black text-3xl text-white">📱</div>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight">HK PartyHub 參加者終端</h1>
+        <p class="text-xs sm:text-sm text-purple-200 font-semibold">掃描 QR Code 專用入口 · 加入後將自動跟隨主持進行遊戲</p>
+      </div>
+
+      <!-- Participant QR Join Form (Strictly Locked to Participant Terminal) -->
+      <form id="qrJoinForm" class="space-y-3.5">
+        <div class="text-center">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-xs font-black">
+            🔒 參加者跟隨模式（唯讀終端）
+          </span>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-purple-200 mb-1">房間號碼 Game PIN</label>
+          <input id="qrPinInput" type="text" maxlength="7" placeholder="輸入 6 位數字 PIN" class="w-full px-4 py-3 rounded-xl bg-white text-purple-950 font-black text-center text-xl tracking-widest focus:outline-none focus:ring-4 focus:ring-emerald-400" required />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-purple-200 mb-1">你的暱稱（例如：阿軒、魚蛋王）</label>
+          <input id="qrNameInput" type="text" maxlength="14" placeholder="輸入你的暱稱..." class="w-full px-4 py-3 rounded-xl bg-white text-slate-900 font-bold focus:outline-none focus:ring-4 focus:ring-emerald-400" required />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-purple-200 mb-1.5">揀個頭像 Avatar</label>
+          <div id="qrAvatarPicker" class="grid grid-cols-6 gap-2"></div>
+        </div>
+        <div id="qrJoinError" class="hidden text-xs font-bold text-rose-300 bg-rose-950/60 border border-rose-500/40 rounded-xl px-3 py-2"></div>
+        <button type="submit" class="kahoot-btn tap-target w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-b-4 border-emerald-700 text-white font-black text-base shadow-xl">
+          🚀 加入房間並跟隨主持
+        </button>
+        <p class="text-[11px] text-center text-purple-200/80">此終端只作參加遊戲用途，所有關卡及計分均由主持控制。</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== LOCKED PARTICIPANT FOLLOW-ONLY SHELL ==================== -->
+  <div id="participantShell" class="hidden min-h-[100dvh] flex flex-col">
+    <header class="sticky top-0 z-40 ios-header border-b border-white/15">
+      <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="pTopAvatar" class="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center text-2xl shrink-0">😎</span>
+          <div class="leading-tight min-w-0">
+            <div id="pTopName" class="font-black text-sm sm:text-base truncate">參加者</div>
+            <div id="pTopSyncBadge" class="text-[11px] font-bold text-emerald-300 flex items-center gap-1">🟢 跟隨 Admin 主持中</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="pTopTeamBadge" class="px-3 py-1 rounded-full bg-purple-600 text-xs font-black">分組中</span>
+          <button id="pExitPreviewBtn" class="hidden kahoot-btn px-3 py-1.5 rounded-xl bg-yellow-400 text-purple-950 text-xs font-black">
+            返回 Admin
+          </button>
+          <button id="pLeaveBtn" title="離開房間" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-rose-500/80 text-xs font-bold">
+            離開
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="participantStage" class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 pb-10 flex flex-col justify-center"></main>
+  </div>
+
+  <!-- ==================== ADMIN HOST SHELL ==================== -->
+  <div id="adminShell">
+  <!-- Top Navigation Bar (iOS / iPadOS Translucent Bar) -->
+  <header class="sticky top-0 z-40 ios-header border-b border-white/15">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand + PIN -->
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <button id="brandHomeBtn" class="tap-target flex items-center gap-2 text-left group">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-yellow-400 via-pink-500 to-purple-600 flex items-center justify-center shadow-lg font-black text-lg text-white shrink-0">
+            P
+          </div>
+          <div class="leading-tight">
+            <div class="font-black text-sm sm:text-base tracking-tight text-white">HK PartyHub</div>
+            <div class="text-[11px] text-purple-200 font-semibold hidden sm:block">香港中學生派對遊戲王</div>
+          </div>
+        </button>
+        <button id="headerPinBtn" title="點擊複製房間 PIN" class="tap-target ml-1 px-3 py-1.5 rounded-full bg-white/15 active:bg-white/30 border border-white/20 text-xs sm:text-sm font-extrabold tracking-wider flex items-center gap-1.5 shrink-0">
+          <span class="text-yellow-300">PIN</span>
+          <span id="headerPinText">852 409</span>
+        </button>
+      </div>
+
+      <!-- Center Segmented Tabs (iPad / Desktop md+) -->
+      <nav class="hidden md:flex items-center bg-black/30 p-1 rounded-2xl border border-white/10">
+        <button data-nav="lobby" class="nav-tab tap-target px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
+          <i data-lucide="qr-code" class="w-4 h-4"></i>
+          <span>大廳分組</span>
+        </button>
+        <button data-nav="games" class="nav-tab tap-target px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
+          <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+          <span>5大遊戲</span>
+        </button>
+        <button data-nav="leaderboard" class="nav-tab tap-target px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
+          <i data-lucide="trophy" class="w-4 h-4"></i>
+          <span>排行榜</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls (Admin Host) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="previewParticipantBtn" title="預覽參加者鎖定畫面" class="tap-target hidden lg:flex px-3 py-2 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/15 text-xs font-extrabold items-center gap-1.5">
+          <i data-lucide="eye" class="w-4 h-4 text-cyan-300"></i>
+          <span>參加者視角</span>
+        </button>
+        <button id="openJoinModalBtn" class="kahoot-btn tap-target hidden md:flex px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-b-4 border-emerald-700 text-xs sm:text-sm font-extrabold text-white items-center gap-1.5 shadow">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
+          <span>模擬加入</span>
+        </button>
+        <button id="openAdminSettingsBtn" title="Admin 帳號設定" class="w-11 h-11 rounded-2xl bg-yellow-400/20 hover:bg-yellow-400/30 border border-yellow-300/40 flex items-center justify-center" aria-label="Admin 帳號設定">
+          <i data-lucide="shield-check" class="w-5 h-5 text-yellow-300"></i>
+        </button>
+        <button id="soundToggleBtn" title="開關音效" class="w-11 h-11 rounded-2xl bg-white/15 active:bg-white/30 flex items-center justify-center border border-white/15">
+          <i id="soundIcon" data-lucide="volume-2" class="w-5 h-5 text-yellow-300"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container (Extra bottom clearance for iOS Bottom Tab Bar on < md) -->
+  <main class="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 pb-28 md:pb-14">
+
+    <!-- ==================== VIEW 1: LOBBY & TEAM GROUPING ==================== -->
+    <section id="view-lobby" class="space-y-6">
+      <!-- Kahoot Hero Join Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Left: PIN & QR Code -->
+        <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between shadow-2xl">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-1 rounded-full bg-yellow-400/20 text-yellow-300 text-xs font-extrabold border border-yellow-400/30">👑 ADMIN 主持室</span>
+              <span id="hostSyncStatusPill" class="px-2.5 py-1 rounded-full bg-emerald-500/25 text-emerald-200 text-[11px] font-bold border border-emerald-400/40">🟡 連線初始化中...</span>
+            </div>
+            <button id="regenPinBtn" class="text-xs text-purple-200 hover:text-white flex items-center gap-1 font-semibold">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> 換新 PIN
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <!-- QR Box -->
+            <div class="bg-white rounded-2xl p-3.5 text-center shadow-inner flex flex-col items-center justify-center">
+              <div id="qrcode" class="w-[144px] h-[144px] flex items-center justify-center"></div>
+              <p class="text-[11px] font-bold text-purple-900 mt-2">掃描 QR Code 加入派對</p>
+            </div>
+
+            <!-- PIN Display -->
+            <div class="space-y-3 text-center sm:text-left">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-widest text-purple-200">房間號碼 Game PIN</div>
+                <div id="lobbyPinDisplay" class="text-4xl sm:text-5xl font-black tracking-wider text-yellow-300 drop-shadow mt-1">
+                  852 409
+                </div>
+              </div>
+              <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+                <button id="copyJoinLinkBtn" class="kahoot-btn px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center gap-1.5 border border-white/20">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> 複製加入連結
+                </button>
+                <button id="lobbyOpenJoinBtn" class="kahoot-btn px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 border-b-4 border-emerald-700 text-xs font-extrabold flex items-center gap-1.5">
+                  <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> 玩家加入
+                </button>
+              </div>
+              <p class="text-xs text-purple-200/90 leading-relaxed">
+                參加者用手機掃描 QR Code 或輸入 PIN 即可入房；老師／主持亦可按下方一鍵模擬班房玩家！
+              </p>
+            </div>
+          </div>
+
+          <!-- Quick Classroom Actions -->
+          <div class="mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-950/60 border border-white/15 text-xs font-bold">
+                <i data-lucide="users" class="w-3.5 h-3.5 text-cyan-300"></i>
+                已加入：<span id="lobbyPlayerCount" class="text-yellow-300 font-black">8</span> 人
+              </span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="addDemoPlayersBtn" class="kahoot-btn px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 border-b-4 border-indigo-700 text-xs font-extrabold flex items-center gap-1">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 一鍵加 4 位同學
+              </button>
+              <button id="goToGamesBtn" class="kahoot-btn px-4 py-1.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 border-b-4 border-yellow-600 text-purple-950 text-xs sm:text-sm font-black flex items-center gap-1">
+                開始選遊戲 <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Team Grouping System -->
+        <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-black flex items-center gap-2">
+                <i data-lucide="shield" class="w-5 h-5 text-yellow-300"></i>
+                分組控制台
+              </h2>
+              <p class="text-xs text-purple-200 mt-0.5">點擊玩家名字可即時換組；點擊隊名旁邊的筆可自訂隊名</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="text-xs font-bold text-purple-200 flex items-center gap-1.5 bg-black/25 px-2.5 py-1.5 rounded-xl border border-white/10">
+                <span>組數</span>
+                <select id="teamCountSelect" class="bg-transparent text-yellow-300 font-black focus:outline-none cursor-pointer">
+                  <option value="2" class="text-slate-900">2 組</option>
+                  <option value="3" class="text-slate-900">3 組</option>
+                  <option value="4" selected class="text-slate-900">4 組</option>
+                  <option value="5" class="text-slate-900">5 組</option>
+                  <option value="6" class="text-slate-900">6 組</option>
+                </select>
+              </label>
+              <button id="shuffleTeamsBtn" class="kahoot-btn px-3 py-1.5 rounded-xl bg-pink-500 hover:bg-pink-400 border-b-4 border-pink-700 text-xs font-extrabold flex items-center gap-1.5">
+                <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> 隨機平均分組
+              </button>
+            </div>
+          </div>
+
+          <!-- Teams Grid -->
+          <div id="teamsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1"></div>
+        </div>
+      </div>
+
+      <!-- Quick 5-Game Preview Strip -->
+      <div class="glass-card rounded-3xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-black text-base sm:text-lg flex items-center gap-2">
+            <span>🔥 今晚 5 大必玩派對遊戲</span>
+          </h3>
+          <button id="viewAllGamesLink" class="text-xs font-bold text-yellow-300 hover:underline flex items-center gap-1">
+            進入遊戲大廳 <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="lobbyGamesPreview" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: 5 PARTY GAMES ==================== -->
+    <section id="view-games" class="hidden space-y-6">
+      <!-- Game Picker Header (shown when in hub) -->
+      <div id="games-hub" class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight">🎮 選擇派對遊戲</h1>
+            <p class="text-sm text-purple-200 mt-1">所有遊戲分數自動計入分組總分榜，適合班會活動、聖誕聯歡會、試後活動！</p>
+          </div>
+          <div id="miniScoreStrip" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="gamesCardGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Active Game Stage Container -->
+      <div id="game-stage" class="hidden space-y-4">
+        <!-- Stage Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 glass-card rounded-2xl px-4 py-3">
+          <button id="backToGamesHubBtn" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> 返回 5 大遊戲
+          </button>
+          <div id="stageGameTitle" class="font-black text-base sm:text-lg text-yellow-300"></div>
+          <div id="stageMiniScores" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Game Content Mount Point -->
+        <div id="gameMount" class="pop-in"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: LEADERBOARD & PODIUM ==================== -->
+    <section id="view-leaderboard" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-black flex items-center gap-2">
+            🏆 全場分組排行榜
+          </h1>
+          <p class="text-sm text-purple-200 mt-0.5">累積 5 大遊戲總分，隨時慶祝頒獎或為表現出色的組別加分！</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="celebratePodiumBtn" class="kahoot-btn px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 border-b-4 border-yellow-600 text-purple-950 text-sm font-black flex items-center gap-1.5">
+            <i data-lucide="party-popper" class="w-4 h-4"></i> 頒獎放煙花！
+          </button>
+          <button id="resetScoresModalBtn" class="kahoot-btn px-3 py-2 rounded-xl bg-white/15 hover:bg-red-500/80 text-xs sm:text-sm font-bold border border-white/20 flex items-center gap-1.5">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i> 重置分數
+          </button>
+        </div>
+      </div>
+
+      <!-- Kahoot Podium -->
+      <div id="podiumContainer" class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl"></div>
+
+      <!-- Detailed Team Scoreboard + Quick +/- -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-black text-lg">各組詳細得分 & 主持加扣分</h2>
+          <span class="text-xs text-purple-200">支援額外獎懲（例如氣氛獎 +50）</span>
+        </div>
+        <div id="leaderboardList" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== iOS BOTTOM TAB BAR (iPhone & iPad Split View < md) ==================== -->
+  <nav aria-label="主導覽列" class="md:hidden fixed bottom-0 inset-x-0 z-40 ios-tabbar border-t border-white/15 px-2 pt-1.5">
+    <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
+      <button data-nav="lobby" class="mobile-nav-tab tap-target flex flex-col items-center justify-center py-1 rounded-2xl transition">
+        <i data-lucide="qr-code" class="w-5 h-5"></i>
+        <span class="text-[11px] font-bold mt-0.5">大廳分組</span>
+      </button>
+      <button data-nav="games" class="mobile-nav-tab tap-target flex flex-col items-center justify-center py-1 rounded-2xl transition">
+        <i data-lucide="gamepad-2" class="w-5 h-5"></i>
+        <span class="text-[11px] font-bold mt-0.5">5大遊戲</span>
+      </button>
+      <button data-nav="leaderboard" class="mobile-nav-tab tap-target flex flex-col items-center justify-center py-1 rounded-2xl transition">
+        <i data-lucide="trophy" class="w-5 h-5"></i>
+        <span class="text-[11px] font-bold mt-0.5">排行榜</span>
+      </button>
+      <button id="mobileTabJoinBtn" class="tap-target flex flex-col items-center justify-center py-1 rounded-2xl text-emerald-300 active:bg-white/10 transition">
+        <i data-lucide="user-plus" class="w-5 h-5"></i>
+        <span class="text-[11px] font-extrabold mt-0.5">加入房間</span>
+      </button>
+    </div>
+  </nav>
+
+  </div><!-- /#adminShell -->
+
+  <!-- ==================== MODAL: ADMIN HOST STATUS ==================== -->
+  <div id="adminSettingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm sm:p-4">
+    <div class="w-full max-w-md sm:max-w-sm rounded-t-[2rem] sm:rounded-3xl glass-dark border-t-2 sm:border-2 border-white/20 p-6 space-y-4 pop-in ios-sheet">
+      <div class="sm:hidden flex justify-center -mt-2 pb-1"><div class="w-10 h-1.5 rounded-full bg-white/30"></div></div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-yellow-300 flex items-center gap-2">👑 主持（Admin）控制狀態</h3>
+        <button id="closeAdminSettingsBtn" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">×</button>
+      </div>
+      <div class="text-xs text-purple-200 bg-white/10 p-3.5 rounded-xl space-y-1.5">
+        <div>目前身份：<strong class="text-yellow-300">👑 主持（直接開連結進入）</strong></div>
+        <div>參加者入口：<strong class="text-emerald-300">掃描 QR Code 鎖定參加者終端</strong></div>
+        <div>已連線 QR 參加者裝置：<strong id="connectedPeersCount" class="text-emerald-300">0</strong> 部</div>
+      </div>
+      <div class="pt-1 flex flex-col gap-2.5">
+        <button id="modalCopyQrLinkBtn" class="kahoot-btn tap-target w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 border-b-4 border-emerald-700 text-xs font-black">
+          🔗 複製參加者 QR 專屬連結
+        </button>
+        <button id="modalPreviewPlayerBtn" class="kahoot-btn tap-target w-full py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 border-b-4 border-indigo-700 text-xs font-black">
+          👁️ 預覽參加者鎖定終端畫面
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PLAYER PHONE JOIN SIMULATOR (iOS Sheet) ==================== -->
+  <div id="joinModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm sm:p-4">
+    <div class="w-full max-w-md sm:max-w-sm rounded-t-[2rem] sm:rounded-3xl bg-gradient-to-b from-purple-700 to-indigo-950 border-t-2 sm:border-2 border-white/20 shadow-2xl overflow-hidden pop-in ios-sheet max-h-[92dvh] overflow-y-auto">
+      <div class="sm:hidden flex justify-center pt-2.5 pb-1"><div class="w-10 h-1.5 rounded-full bg-white/30"></div></div>
+      <div class="px-5 py-4 bg-black/25 flex items-center justify-between border-b border-white/10">
+        <div class="flex items-center gap-2 font-black text-base">
+          <i data-lucide="smartphone" class="w-5 h-5 text-emerald-400"></i>
+          <span>參加者手機加入</span>
+        </div>
+        <button id="closeJoinModalBtn" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="joinForm" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-purple-200 mb-1">房間號碼 Game PIN</label>
+          <input id="joinPinInput" type="text" maxlength="7" placeholder="輸入 6 位數字 PIN" class="w-full px-4 py-3 rounded-xl bg-white text-purple-950 font-black text-center text-xl tracking-widest focus:outline-none focus:ring-4 focus:ring-yellow-400" required />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-purple-200 mb-1">你的暱稱（例如：阿軒、魚蛋王）</label>
+          <input id="joinNameInput" type="text" maxlength="14" placeholder="輸入中學生暱稱..." class="w-full px-4 py-3 rounded-xl bg-white text-slate-900 font-bold text-base focus:outline-none focus:ring-4 focus:ring-yellow-400" required />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-purple-200 mb-1.5">揀個頭像 Avatar</label>
+          <div id="avatarPicker" class="grid grid-cols-6 gap-2"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-purple-200 mb-1">選擇組別</label>
+          <select id="joinTeamSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-white/15 border border-white/20 text-white font-bold text-sm focus:outline-none">
+            <option value="auto" class="text-slate-900">🎲 自動平均分配組別</option>
+          </select>
+        </div>
+        <div id="joinErrorMsg" class="hidden text-xs font-bold text-rose-300 bg-rose-950/60 border border-rose-500/40 rounded-xl px-3 py-2"></div>
+        <button type="submit" class="kahoot-btn w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-b-4 border-emerald-700 text-white font-black text-base shadow-lg">
+          🚀 立即加入派對！
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM RESET SCORES ==================== -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl glass-dark border border-white/20 p-6 space-y-4 pop-in">
+      <h3 class="text-lg font-black text-white">確定重置所有組別分數？</h3>
+      <p class="text-sm text-purple-200">所有隊伍的總分將歸零，玩家與分組名單會保留。</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancelResetBtn" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-bold">取消</button>
+        <button id="confirmResetBtn" class="kahoot-btn px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 border-b-4 border-rose-800 text-sm font-black">確定歸零</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT TEAM NAME ==================== -->
+  <div id="editTeamModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl glass-dark border border-white/20 p-6 space-y-4 pop-in">
+      <h3 class="text-lg font-black text-white">修改組別名稱</h3>
+      <input id="editTeamNameInput" type="text" maxlength="16" class="w-full px-4 py-2.5 rounded-xl bg-white text-slate-900 font-bold focus:outline-none focus:ring-4 focus:ring-yellow-400" />
+      <div class="flex justify-end gap-2">
+        <button id="cancelEditTeamBtn" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-bold">取消</button>
+        <button id="saveEditTeamBtn" class="kahoot-btn px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 border-b-4 border-yellow-600 text-purple-950 text-sm font-black">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed bottom-24 md:bottom-5 left-4 right-4 md:left-auto md:right-5 z-50 flex flex-col items-center md:items-end gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. AUDIO SYNTHESIZER (WEB AUDIO API — NO EXTERNAL SOUND FILES)
+    // =========================================================================
+    const SoundFX = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function ensureCtx() {
+        if (muted) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function tone(freq, dur = 0.14, type = 'triangle', vol = 0.16, delay = 0) {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      return {
+        isMuted: () => muted,
+        toggleMute: () => { muted = !muted; return muted; },
+        click: () => tone(520, 0.06, 'sine', 0.10),
+        join: () => { tone(523.25, 0.1, 'triangle', 0.15, 0); tone(659.25, 0.14, 'triangle', 0.15, 0.08); },
+        correct: () => {
+          tone(523.25, 0.1, 'triangle', 0.18, 0);
+          tone(659.25, 0.1, 'triangle', 0.18, 0.08);
+          tone(783.99, 0.22, 'triangle', 0.2, 0.16);
+        },
+        wrong: () => {
+          tone(220, 0.16, 'sawtooth', 0.13, 0);
+          tone(165, 0.24, 'sawtooth', 0.13, 0.14);
+        },
+        tick: () => tone(880, 0.04, 'square', 0.06),
+        timeUp: () => {
+          tone(330, 0.15, 'sawtooth', 0.16, 0);
+          tone(293.66, 0.15, 'sawtooth', 0.16, 0.15);
+          tone(220, 0.4, 'sawtooth', 0.18, 0.3);
+        },
+        fanfare: () => {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, i) => tone(n, i === 3 ? 0.45 : 0.13, 'triangle', 0.18, i * 0.1));
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 2. STATIC DATASETS (HK SECONDARY SCHOOL AUTHENTIC CONTENT)
+    // =========================================================================
+    const TEAM_PRESETS = [
+      { id: 't1', name: '獅子山隊', emoji: '🦁', bg: 'from-rose-600 to-red-700', border: 'border-rose-400/50', badge: 'bg-rose-500', hex: '#E21B3C' },
+      { id: 't2', name: '維港隊', emoji: '🌊', bg: 'from-blue-600 to-indigo-700', border: 'border-blue-400/50', badge: 'bg-blue-500', hex: '#1368CE' },
+      { id: 't3', name: '菠蘿油隊', emoji: '🥐', bg: 'from-amber-500 to-yellow-600', border: 'border-amber-300/50', badge: 'bg-amber-500', hex: '#D89E00' },
+      { id: 't4', name: '大帽山隊', emoji: '⛰️', bg: 'from-emerald-600 to-green-700', border: 'border-emerald-400/50', badge: 'bg-emerald-500', hex: '#26890C' },
+      { id: 't5', name: '霓虹燈隊', emoji: '🎆', bg: 'from-fuchsia-600 to-purple-700', border: 'border-fuchsia-400/50', badge: 'bg-fuchsia-500', hex: '#C026D3' },
+      { id: 't6', name: '咖喱魚蛋隊', emoji: '🍢', bg: 'from-orange-500 to-red-600', border: 'border-orange-300/50', badge: 'bg-orange-500', hex: '#EA580C' }
+    ];
+
+    const AVATARS = ['😎', '🧋', '🔥', '🦊', '🐼', '🏀', '🎧', '⚡', '🐱', '🎮', '🥟', '🌟'];
+
+    const DEMO_HK_NAMES = [
+      '阿軒', '嘉欣', 'Kelvin_DSE', '魚蛋王', 'MTR飛站', '芝士撈麵',
+      '阿朗', 'Yuki🧋', '補習天王', '波鞋控', '珍珠奶茶', 'MC小隊',
+      '阿晴', 'Anson仔', '凍檸茶少甜', '文憑試戰士', '小巴司機', '維港夜跑'
+    ];
+
+    const GAMES_CATALOG = [
+      {
+        id: 'charades',
+        title: '大電視',
+        subtitle: '手舞足蹈／口述提示估詞王',
+        tag: '經典必玩',
+        tagColor: 'bg-rose-500',
+        gradient: 'from-rose-600 to-pink-700',
+        emoji: '📺',
+        players: '分組對決',
+        duration: '60-120秒/輪',
+        desc: '一人估、全組做動作或形容（唔准講題目字眼）！收錄 100+ 香港美食、港鐵地標、校園日常、日常物品同節日詞彙。'
+      },
+      {
+        id: 'undercover',
+        title: '誰是卧底',
+        subtitle: '心理博弈 × 搵出隱藏卧底',
+        tag: '經典必玩',
+        tagColor: 'bg-blue-500',
+        gradient: 'from-blue-600 to-indigo-700',
+        emoji: '🕵️',
+        players: '4-10人',
+        duration: '5-10分鐘',
+        desc: '內置「防偷睇私密揭詞」同投票淘汰系統！支援卧底人數與白板設定，貼地香港詞組夠晒燒腦。'
+      },
+      {
+        id: 'zoomin',
+        title: '局部放大鏡',
+        subtitle: '真實照片 × 9.0x 極限微距高難度版',
+        tag: '經典必玩',
+        tagColor: 'bg-amber-500',
+        gradient: 'from-amber-500 to-orange-600',
+        emoji: '🔍',
+        players: '全班搶答',
+        duration: '12 題極限微距',
+        desc: '12 張香港集體回憶實景照，由 900% 極限地獄微距（+500分）分 5 級拉遠，高難度混淆選項考眼力！'
+      },
+      {
+        id: 'gkquiz',
+        title: '常識問答比賽',
+        subtitle: '全球 32 題 ＋ 香港 32 題高階大賽',
+        tag: '另外提議 #1',
+        tagColor: 'bg-emerald-500',
+        gradient: 'from-emerald-600 to-teal-700',
+        emoji: '🧠',
+        players: '分組對決',
+        duration: '64 題終極題庫',
+        desc: '32 題全球高階常識 ＋ 32 題香港深度專場！涵蓋科學、史地、文藝哲學、國際經濟同香港文化基建，最高 +400 分！'
+      },
+      {
+        id: 'trivia',
+        title: '極速搶答王',
+        subtitle: 'Kahoot 四色極速香港冷知識戰',
+        tag: '另外提議 #2',
+        tagColor: 'bg-fuchsia-500',
+        gradient: 'from-fuchsia-600 to-purple-700',
+        emoji: '⚡',
+        players: '全班組別',
+        duration: '12 題極速戰',
+        desc: '原汁原味 Kahoot 紅藍黃綠四色按鈕＋倒數計時＋連勝加成！題目涵蓋港鐵、地道文化、校園與香港冷知識。'
+      }
+    ];
+
+    // Game 1: 大電視 Word Bank (HK Teen Curated)
+    const CHARADES_BANK = {
+      '🇭🇰 香港地道美食': [
+        '菠蘿油', '咖喱魚蛋', '雞蛋仔', '絲襪奶茶', '凍檸茶少甜', '譚仔三哥',
+        '車仔麵', '西多士', '格仔餅', '楊枝甘露', '叉燒飯', '腸粉混醬', '打邊爐', '蛋撻'
+      ],
+      '🏫 中學校園日常': [
+        '遲到罰企', 'DSE放榜', '早會企到腳軟', '小息衝去小食部', 'PE堂跑八百米',
+        '陸運會啦啦隊', '抄功課', '班主任突擊檢查', '放學去補習', '圖書館溫書瞓著', '冷氣壞咗', '聖誕聯歡會'
+      ],
+      '🚇 港鐵與香港地標': [
+        '旺角朗豪坊', '尖沙咀鐘樓', '太平山頂纜車', '海洋公園過山車', '香港迪士尼',
+        '金鐘站轉車', '天星小輪', '中環摩天輪', '銅鑼灣時代廣場', '獅子山', '深水埗黃金商場', '赤柱市集'
+      ],
+      '🎬 流行文化與日常動作': [
+        '搭紅Van大嗌有落', '打麻雀食糊', '唱K搶咪', '睇演唱會揮螢光棒', '拍八達通唔夠錢',
+        '打羽毛球殺波', '碌Instagram', '影貼紙相', '排隊夾公仔', '落大雨擔遮反骨', '行山打卡', '通宵打機'
+      ],
+      '🎁 日常物品與潮物': [
+        '八達通', '尿袋（充電寶）', '藍牙耳機', '塗改帶', '暖包', '保溫杯', '蚊怕水',
+        '指甲鉗', '計數機', '自拍棍', '雨傘', '鬧鐘', '風筒（吹風機）', '滑鼠',
+        '行李喼', '望遠鏡', '手推車', '電蚊拍'
+      ],
+      '🎄 香港與中外節日': [
+        '聖誕節', '農曆新年', '中秋節', '端午節', '清明節', '重陽節', '萬聖節',
+        '元宵節', '冬至', '搶包山（太平清醮）', '大坑舞火龍', '行年宵花市', '派利是',
+        '圍爐食盆菜', '猜燈謎', '平安夜倒數', '維港睇煙花', '拆聖誕禮物'
+      ]
+    };
+
+    // Game 2: 誰是卧底 Word Pairs (HK Teen Curated)
+    const UNDERCOVER_PAIRS = [
+      { civil: '絲襪奶茶', spy: '鴛鴦', cat: '茶餐廳飲品' },
+      { civil: '魚蛋', spy: '燒賣', cat: '街頭小食' },
+      { civil: '菠蘿包', spy: '雞尾包', cat: '港式麵包' },
+      { civil: '旺角', spy: '銅鑼灣', cat: '香港旺區' },
+      { civil: '麥當勞', spy: 'KFC', cat: '快餐店' },
+      { civil: 'Instagram', spy: 'Threads', cat: '社交媒體' },
+      { civil: '補習社', spy: '自修室', cat: '溫書好去處' },
+      { civil: '八達通', spy: 'PayMe', cat: '付款方式' },
+      { civil: '海洋公園', spy: '香港迪士尼', cat: '主題樂園' },
+      { civil: '行山', spy: '露營', cat: '戶外活動' },
+      { civil: '小巴', spy: '的士', cat: '交通工具' },
+      { civil: '陸運會', spy: '水運會', cat: '學校活動' },
+      { civil: '凍檸茶', spy: '凍檸水', cat: '茶餐廳飲品' },
+      { civil: '打邊爐', spy: '燒烤 BBQ', cat: '聚會美食' },
+      { civil: '譚仔', spy: '米線陣', cat: '米線店' }
+    ];
+
+    // Game 3: 局部放大鏡 (12 Real-World Photos of Hong Kong Collective Memory — High Difficulty 9.0x Macro)
+    const ZOOMIN_ITEMS = [
+      {
+        id: 'z1',
+        title: '紅白藍膠袋',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_Red-White-Blue_bags.JPG?width=1000',
+        origin: '32% 68%',
+        hint: '編織尼龍材質，堅韌耐用，老一代香港人搬屋同返鄉下必備神器！',
+        options: ['紅白藍膠袋', '舊式街市遮陽帆布', '摺疊買餸車布袋', '沙灘防潮地蓆'],
+        correctIndex: 0
+      },
+      {
+        id: 'z2',
+        title: '香港紅色市區的士',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_Toyota_Comfort_Red_Taxi.jpg?width=1000',
+        origin: '64% 62%',
+        hint: '銀頂紅身，擋風玻璃通常擺住塊紅／綠色牌仔，行勻港九新界大部份地方。',
+        options: ['香港紅色小巴', '香港紅色市區的士', '消防處先遣指揮車', '舊款九巴紅身巴士'],
+        correctIndex: 1
+      },
+      {
+        id: 'z3',
+        title: '維他奶玻璃樽',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_PolyU_Campus_Open_Day_Sun_CAN_Vitasoy_Glass_Bottles.JPG?width=1000',
+        origin: '58% 42%',
+        hint: '士多暖櫃冬天必飲、夏天冰凍解渴，飲完要交返個玻璃樽畀老闆！',
+        options: ['十字牌鮮奶玻璃樽', '可口可樂玻璃樽', '維他奶玻璃樽', '菓汁先生玻璃樽'],
+        correctIndex: 2
+      },
+      {
+        id: 'z4',
+        title: '港式菠蘿包',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_Food_bread_%E8%8F%A0%E8%98%BF%E5%8C%85_Pineapple_bun_Catherine_Bakery_April-2011.JPG?width=1000',
+        origin: '62% 38%',
+        hint: '麵包店金黃酥脆裂紋招牌包，入面並冇真正生果！',
+        options: ['酥皮蛋撻', '墨西哥包', '花生醬西多士', '港式菠蘿包'],
+        correctIndex: 3
+      },
+      {
+        id: 'z5',
+        title: '天星小輪',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Star_Ferry._Victoria_Harbor._Hong_Kong..jpg?width=1000',
+        origin: '62% 65%',
+        hint: '百年綠白渡輪，上層有可翻轉靠背嘅星形木椅，穿梭維港兩岸。',
+        options: ['天星小輪', '長洲普通渡輪', '鴨靈號中式帆船', '西灣河至觀塘街渡'],
+        correctIndex: 0
+      },
+      {
+        id: 'z6',
+        title: '香港雙層電車（叮叮）',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hong_Kong_Tramways_Double_Decker_Tram_(Ank_Kumar)_01.jpg?width=1000',
+        origin: '44% 32%',
+        hint: '只在港島北岸行駛，無冷氣版本仲可以拉開木窗吹海風，經過會響鐘。',
+        options: ['復古雙層開篷巴士', '香港雙層電車（叮叮）', '太平山頂纜車', '屯門輕鐵列車'],
+        correctIndex: 1
+      },
+      {
+        id: 'z7',
+        title: '港式雞蛋仔',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Eggette_in_Hong_Kong_5.JPG?width=1000',
+        origin: '38% 55%',
+        hint: '倒蛋漿落蜂巢形鐵模即叫即烘，放學掃街必買嘅脆卜卜小食！',
+        options: ['港式格仔餅烤盤', '章魚小丸子鐵板', '港式雞蛋仔', '傳統瓦缽仔糕'],
+        correctIndex: 2
+      },
+      {
+        id: 'z8',
+        title: '咖喱魚蛋豬皮蘿蔔',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Curry_Fish_Balls_1A.jpg?width=1000',
+        origin: '60% 45%',
+        hint: '小食店熱辣辣街頭三寶，吸晒香濃微辣醬汁！',
+        options: ['柱侯牛雜蘿蔔', '車仔麵配鹵水汁', '煎釀三寶配豉油', '咖喱魚蛋豬皮蘿蔔'],
+        correctIndex: 3
+      },
+      {
+        id: 'z9',
+        title: '滙豐總行銅獅子',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_HSBC_Lion_9.jpg?width=1000',
+        origin: '42% 38%',
+        hint: '中環德輔道中一對著名青銅瑞獸，分別叫「史提芬」同「施迪」，唔少人會摸佢獅爪沾旺氣！',
+        options: ['滙豐總行銅獅子', '九龍公園石獅子', '黃大仙祠銅麒麟', '中銀大廈花崗岩雕塑'],
+        correctIndex: 0
+      },
+      {
+        id: 'z10',
+        title: '香港郵政綠色郵筒',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hong_Kong_Post_street_posting_box_number_110.jpg?width=1000',
+        origin: '50% 44%',
+        hint: '97 年前係紅色，回歸後統一油上標誌性深綠色，企喺街角幫你寄信！',
+        options: ['街頭綠色垃圾桶', '香港郵政綠色郵筒', '舊式公眾電話亭', '路邊配電箱'],
+        correctIndex: 1
+      },
+      {
+        id: 'z11',
+        title: '尖沙咀前九廣鐵路鐘樓',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_TST_Clock_Tower_1.jpg?width=1000',
+        origin: '50% 34%',
+        hint: '紅磚加花崗岩建成嘅法定古蹟，1915 年落成，企喺文化中心廣場望住維港。',
+        options: ['香港大學本部大樓', '前終審法院大樓', '尖沙咀前九廣鐵路鐘樓', '舊大埔警署紅磚屋'],
+        correctIndex: 2
+      },
+      {
+        id: 'z12',
+        title: '太平山頂纜車',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hongkong_peak_tram.jpg?width=1000',
+        origin: '46% 52%',
+        hint: '1888 年通車，沿住陡峭斜坡拉鋼纜上山，望出窗外啲高樓大廈全部變到斜晒！',
+        options: ['海洋公園登山列車', '香港雙層電車', '昂坪360吊車', '太平山頂纜車'],
+        correctIndex: 3
+      }
+    ];
+
+    // Game 4: 常識問答比賽 Question Bank (32 Challenging Global General Knowledge Questions)
+    const GK_QUIZ_BANK = [
+      // 🔬 科學與前沿科技 (8)
+      {
+        cat: '🔬 科學與科技', level: 1,
+        q: '化學元素週期表中，符號「W」代表邊一種常用於燈絲嘅高熔點金屬？',
+        options: ['錫（Tin）', '鎢（Tungsten）', '銀（Silver）', '水銀（Mercury）'],
+        correct: 1,
+        explain: '鎢（Tungsten）的化學符號 W 源自其德文舊稱 Wolfram，熔點高達 3,422°C。'
+      },
+      {
+        cat: '🔬 科學與科技', level: 1,
+        q: '天文學中常用嘅「光年」（Light-year）其實係用嚟量度邊一種物理量？',
+        options: ['時間', '速度', '距離', '亮度'],
+        correct: 2,
+        explain: '1 光年係光喺真空中行走一年嘅距離，約為 9.46 萬億公里。'
+      },
+      {
+        cat: '🔬 科學與科技', level: 2,
+        q: '喺真核細胞入面，負責進行有氧呼吸並產生大量能量（ATP）、被稱為「細胞發電廠」嘅胞器係？',
+        options: ['核糖體（Ribosome）', '高基氏體（Golgi apparatus）', '粒線體（Mitochondria）', '溶酶體（Lysosome）'],
+        correct: 2,
+        explain: '粒線體係細胞進行有氧呼吸嘅主要場所，甚至擁有自己獨立嘅環狀 DNA。'
+      },
+      {
+        cat: '🔬 科學與科技', level: 2,
+        q: '當救護車高速駛近你時警號聲聽起嚟音調較高，駛離後音調變低，呢個物理現象稱為？',
+        options: ['光電效應', '都卜勒效應（Doppler Effect）', '科氏力效應', '丁達爾效應'],
+        correct: 1,
+        explain: '波源同觀察者有相對運動時，接收頻率會改變，稱為都卜勒效應，天文學亦用佢測星系紅移。'
+      },
+      {
+        cat: '🔬 科學與科技', level: 2,
+        q: '喺 DNA 雙螺旋結構入面，鹼基配對遵循互補原則：腺嘌呤（A）一定係配對邊一種鹼基？',
+        options: ['胞嘧啶（C）', '鳥嘌呤（G）', '胸腺嘧啶（T）', '尿嘧啶（U）'],
+        correct: 2,
+        explain: '喺 DNA 中 A 與 T 配對、C 與 G 配對；RNA 則以 U（尿嘧啶）取代 T。'
+      },
+      {
+        cat: '🔬 科學與科技', level: 3,
+        q: '物理學上「絕對零度」（0 K）大約等於攝氏幾多度？',
+        options: ['-100°C', '-273.15°C', '-373.15°C', '-459.67°C'],
+        correct: 1,
+        explain: '絕對零度係熱力學溫標下限 0 K，精確等於 -273.15°C（華氏則為 -459.67°F）。'
+      },
+      {
+        cat: '🔬 科學與科技', level: 3,
+        q: '除了太陽之外，距離地球最近嘅恆星係邊一粒？',
+        options: ['天狼星（Sirius）', '北極星（Polaris）', '比鄰星（Proxima Centauri）', '織女星（Vega）'],
+        correct: 2,
+        explain: '比鄰星距離地球約 4.24 光年，係半人馬座 α 三合星系統嘅成員之一。'
+      },
+      {
+        cat: '🔬 科學與科技', level: 3,
+        q: '電腦科學之父艾倫·圖靈（Alan Turing）喺 1950 年提出用嚟測試機器係咪具備人類級智能嘅測試叫？',
+        options: ['摩爾定律', '圖靈測試（Turing Test）', '貝葉斯測試', '馮·諾伊曼架構'],
+        correct: 1,
+        explain: '圖靈測試（原稱「模仿遊戲」）評估機器能否喺對話中令評審無法分辨其與人類。'
+      },
+
+      // 🌍 世界歷史與地理 (8)
+      {
+        cat: '🌍 世界史地', level: 1,
+        q: '橫貫南美洲西岸、全長約 7,000 公里、世界上最長嘅陸上山脈係？',
+        options: ['喜馬拉雅山脈', '阿爾卑斯山脈', '安第斯山脈（Andes）', '洛磯山脈'],
+        correct: 2,
+        explain: '安第斯山脈縱貫委內瑞拉至智利南端，係地球陸上最長嘅山脈。'
+      },
+      {
+        cat: '🌍 世界史地', level: 1,
+        q: '位於埃及、直接連接地中海同紅海，大幅縮短歐亞航運距離嘅人工運河係？',
+        options: ['巴拿馬運河', '蘇彝士運河（Suez Canal）', '基爾運河', '京杭大運河'],
+        correct: 1,
+        explain: '蘇彝士運河於 1869 年通航，令船隻無須繞道非洲好望角即可往來歐亞。'
+      },
+      {
+        cat: '🌍 世界史地', level: 2,
+        q: '15 世紀喺歐洲發明金屬活字印刷術、推動文藝復興與宗教改革思想傳播嘅德國工匠係？',
+        options: ['伽利略', '古騰堡（Johannes Gutenberg）', '哥白尼', '瓦特'],
+        correct: 1,
+        explain: '約翰尼斯·古騰堡於約 1450 年在美因茨製成金屬活字印刷機，印製《古騰堡聖經》。'
+      },
+      {
+        cat: '🌍 世界史地', level: 2,
+        q: '冷戰時期美蘇幾乎爆發核戰、令全球屏息 13 日嘅「古巴導彈危機」發生於邊一年？',
+        options: ['1950 年', '1962 年', '1975 年', '1989 年'],
+        correct: 1,
+        explain: '1962 年 10 月，美國發現蘇聯喺古巴部署中程核導彈，最終雙方透過外交談判化解危機。'
+      },
+      {
+        cat: '🌍 世界史地', level: 2,
+        q: '世界上唯一一個領土同時橫跨東、西、南、北四個半球嘅主權國家係？',
+        options: ['法國', '印尼', '基里巴斯（Kiribati）', '巴西'],
+        correct: 2,
+        explain: '太平洋島國基里巴斯同時橫跨赤道同 180 度經線，因此涵蓋東西南北四半球。'
+      },
+      {
+        cat: '🌍 世界史地', level: 3,
+        q: '地理學上「雙重內陸國」指本身係內陸國且所有鄰國都係內陸國，全球只有列支敦士登同邊一個國家？',
+        options: ['瑞士', '烏茲別克（Uzbekistan）', '蒙古', '尼泊爾'],
+        correct: 1,
+        explain: '中亞嘅烏茲別克同歐洲嘅列支敦士登係全球唯二嘅雙重內陸國。'
+      },
+      {
+        cat: '🌍 世界史地', level: 3,
+        q: '1648 年簽訂、結束歐洲三十年戰爭並確立現代「主權國家」國際體系基礎嘅條約係？',
+        options: ['《凡爾賽條約》', '《威斯特伐利亞和約》', '《大憲章》', '《維也納和約》'],
+        correct: 1,
+        explain: '《威斯特伐利亞和約》確立國家領土主權與互不干涉內政原則，被視為現代國際關係起點。'
+      },
+      {
+        cat: '🌍 世界史地', level: 3,
+        q: '象徵冷戰結束嘅「柏林圍牆」係喺邊一年 11 月 9 日倒塌？',
+        options: ['1985 年', '1989 年', '1991 年', '1993 年'],
+        correct: 1,
+        explain: '1989 年 11 月 9 日東德開放邊境，柏林圍牆倒塌，翌年 1990 年兩德正式統一。'
+      },
+
+      // 🎨 文學、藝術與哲學 (8)
+      {
+        cat: '🎨 文藝與哲學', level: 1,
+        q: '古希臘三大哲學家「蘇格拉底、柏拉圖、亞里士多德」嘅正確師徒傳承順序係？',
+        options: ['亞里士多德 → 柏拉圖 → 蘇格拉底', '蘇格拉底 → 柏拉圖 → 亞里士多德', '柏拉圖 → 蘇格拉底 → 亞里士多德', '蘇格拉底 → 亞里士多德 → 柏拉圖'],
+        correct: 1,
+        explain: '柏拉圖師承蘇格拉底並創辦柏拉圖學院，而亞里士多德正係柏拉圖最傑出嘅學生。'
+      },
+      {
+        cat: '🎨 文藝與哲學', level: 1,
+        q: '反烏托邦經典小說《1984》（提出「老大哥在看著你」）嘅英國作家係？',
+        options: ['阿道斯·赫胥黎', '喬治·奧威爾（George Orwell）', '查爾斯·狄更斯', 'J.R.R. 托爾金'],
+        correct: 1,
+        explain: '喬治·奧威爾於 1949 年出版《1984》，另一部著名政治寓言作品係《動物農莊》。'
+      },
+      {
+        cat: '🎨 文藝與哲學', level: 2,
+        q: '19 世紀法國「印象派」（Impressionism）嘅名稱，源自邊一位畫家嘅作品《印象·日出》？',
+        options: ['文森·梵高', '克勞德·莫奈（Claude Monet）', '保羅·塞尚', '埃德加·德加'],
+        correct: 1,
+        explain: '1874 年藝評家原本帶諷刺意味借莫奈嘅《印象·日出》稱呼佢哋，結果成為整個藝術流派之名。'
+      },
+      {
+        cat: '🎨 文藝與哲學', level: 2,
+        q: '以下邊一部作品「唔屬於」莎士比亞傳統所稱嘅「四大悲劇」？',
+        options: ['《哈姆雷特》', '《馬克白》', '《李爾王》', '《羅密歐與茱麗葉》'],
+        correct: 3,
+        explain: '莎士比亞四大悲劇為《哈姆雷特》《奧賽羅》《李爾王》《馬克白》；《羅密歐與茱麗葉》屬早期愛情悲劇。'
+      },
+      {
+        cat: '🎨 文藝與哲學', level: 2,
+        q: '被譽為拉丁美洲「魔幻寫實主義」代表作《百年孤寂》嘅諾貝爾文學獎得主係？',
+        options: ['加布列·賈西亞·馬奎斯', '海明威', '村上春樹', '川端康成'],
+        correct: 0,
+        explain: '哥倫比亞作家馬奎斯於 1967 年出版《百年孤寂》，並於 1982 年獲頒諾貝爾文學獎。'
+      },
+      {
+        cat: '🎨 文藝與哲學', level: 3,
+        q: '西班牙畫家畢加索喺 1937 年創作、以黑白灰立體主義強烈控訴戰爭暴行嘅巨幅反戰名畫係？',
+        options: ['《亞維農的少女》', '《格爾尼卡》（Guernica）', '《吶喊》', '《記憶的永恆》'],
+        correct: 1,
+        explain: '《格爾尼卡》描繪西班牙內戰期間德意空軍轟炸格爾尼卡小鎮嘅慘劇，現藏於馬德里。'
+      },
+      {
+        cat: '🎨 文藝與哲學', level: 3,
+        q: '古典音樂史上，被稱為「西方音樂之父」、代表作有《布蘭登堡協奏曲》嘅巴洛克時期作曲家係？',
+        options: ['莫札特', '貝多芬', '巴赫（J.S. Bach）', '韋華第'],
+        correct: 2,
+        explain: '約翰·塞巴斯蒂安·巴赫將巴洛克復調音樂推向巔峰，對後世所有古典作曲家影響深遠。'
+      },
+      {
+        cat: '🎨 文藝與哲學', level: 3,
+        q: '提出「我思，故我在」（Cogito, ergo sum），被尊為近代西方哲學之父嘅法國哲學家兼數學家係？',
+        options: ['盧梭', '伏爾泰', '笛卡兒（René Descartes）', '康德'],
+        correct: 2,
+        explain: '笛卡兒同時創立咗解析幾何（笛卡兒坐標系），係理性主義哲學代表人物。'
+      },
+
+      // 🌐 國際社會、經濟與體育 (8)
+      {
+        cat: '🌐 國際與經濟體育', level: 1,
+        q: '經濟學上，當你揀咗去睇戲而放棄咗本來可以賺到嘅兼職人工，呢個「被放棄嘅最高價值選擇」稱為？',
+        options: ['邊際效用', '機會成本（Opportunity Cost）', '沉沒成本', '通脹率'],
+        correct: 1,
+        explain: '機會成本係經濟學最核心概念之一，指作出某一選擇時所放棄嘅次佳選擇價值。'
+      },
+      {
+        cat: '🌐 國際與經濟體育', level: 1,
+        q: '第一屆現代奧林匹克運動會係喺 1896 年由邊一個城市主辦？',
+        options: ['巴黎', '倫敦', '雅典', '羅馬'],
+        correct: 2,
+        explain: '由顧拜旦推動復興嘅首屆現代奧運於 1896 年在希臘雅典舉行。'
+      },
+      {
+        cat: '🌐 國際與經濟體育', level: 2,
+        q: '網球「四大滿貫」賽事之中，邊一個賽事以「紅土球場」（Clay Court）聞名？',
+        options: ['溫布頓網球錦標賽', '法國網球公開賽', '美國網球公開賽', '澳洲網球公開賽'],
+        correct: 1,
+        explain: '法網係紅土、溫布頓係草地、澳網與美網則為硬地球場。'
+      },
+      {
+        cat: '🌐 國際與經濟體育', level: 2,
+        q: '聯合國主要司法機關「國際法院」（ICJ）嘅總部設於邊一個歐洲城市？',
+        options: ['瑞士日內瓦', '荷蘭海牙', '比利時布魯塞爾', '奧地利維也納'],
+        correct: 1,
+        explain: '國際法院位於荷蘭海牙嘅和平宮，係聯合國六大主要機構中唯一唔喺紐約嘅機關。'
+      },
+      {
+        cat: '🌐 國際與經濟體育', level: 2,
+        q: '國際標準馬拉松賽程精確長度係 42.195 公里，呢個距離最早係為咗配合邊一屆奧運由王宮起跑到體育場？',
+        options: ['1896 雅典奧運', '1908 倫敦奧運', '1924 巴黎奧運', '1936 柏林奧運'],
+        correct: 1,
+        explain: '1908 年倫敦奧運起點設於溫莎堡，終點設於白城體育場皇室包廂前，正好 42.195 公里，其後成為國際標準。'
+      },
+      {
+        cat: '🌐 國際與經濟體育', level: 3,
+        q: '以下邊一個歐洲國家係「歐盟成員國」，但至今仍「冇採用歐元」作為法定貨幣？',
+        options: ['西班牙', '芬蘭', '瑞典', '愛爾蘭'],
+        correct: 2,
+        explain: '瑞典雖為歐盟成員國，但透過公投保留瑞典克朗（SEK）；波蘭、丹麥、匈牙利亦同屬此類。'
+      },
+      {
+        cat: '🌐 國際與經濟體育', level: 3,
+        q: '經濟學上用嚟量度一個國家或地區「居民收入分配不平等程度」（數值介乎 0 至 1）嘅指標係？',
+        options: ['消費物價指數（CPI）', '堅尼系數（Gini Coefficient）', '人類發展指數（HDI）', '採購經理指數（PMI）'],
+        correct: 1,
+        explain: '堅尼系數愈接近 0 代表收入愈平均，愈接近 1 代表貧富懸殊愈嚴重。'
+      },
+      {
+        cat: '🌐 國際與經濟體育', level: 3,
+        q: '著名諾貝爾獎最初遺囑設立五個獎項，邊一個獎項係後來喺 1968 年由瑞典中央銀行增設？',
+        options: ['和平獎', '文學獎', '經濟學獎', '生理學或醫學獎'],
+        correct: 2,
+        explain: '諾貝爾遺囑原設物理、化學、生理學或醫學、文學及和平五獎；經濟學獎於 1969 年首度頒發。'
+      },
+
+      // 🇭🇰 香港深度常識專場 (32 題)
+      {
+        cat: '🇭🇰 香港深度常識', level: 1,
+        q: '香港海拔最高嘅山峰係大帽山（957米），咁全港「第二高峰」係邊一座山？',
+        options: ['大東山', '鳳凰山', '獅子山', '太平山'],
+        correct: 1,
+        explain: '大嶼山嘅鳳凰山高 934 米，係香港第二高峰，亦係睇日出名勝；大東山 869 米排第三。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 1,
+        q: '香港總面積大約有幾多成係劃作「郊野公園及特別地區」受法例保護？',
+        options: ['約 15%', '約 25%', '約 40%', '約 65%'],
+        correct: 2,
+        explain: '香港超過四成（約 40%）土地劃為郊野公園及特別地區，係全球高密度城市中極罕見嘅比例。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 1,
+        q: '香港最長嘅遠足徑係邊一條，全長約 100 公里，橫貫新界東西？',
+        options: ['衛奕信徑', '港島徑', '鳳凰徑', '麥理浩徑'],
+        correct: 3,
+        explain: '麥理浩徑於 1979 年啟用，由西貢北潭涌至屯門，全長 100 公里共分 10 段。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 1,
+        q: '香港第一條通車嘅行車過海隧道（1972 年通車）係邊一條？',
+        options: ['東區海底隧道', '紅磡海底隧道', '西區海底隧道', '獅子山隧道'],
+        correct: 1,
+        explain: '紅磡海底隧道（紅隧）於 1972 年 8 月通車，當年令港島同九龍首次可以直接揸車過海。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 1,
+        q: '香港天文台掛出「八號烈風或暴風信號」時，並冇包含邊一個方向？',
+        options: ['東北', '西北', '東南', '正北'],
+        correct: 3,
+        explain: '八號風球只有東北、東南、西南、西北四個方向，並無正東、正南、正西、正北。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 1,
+        q: '香港法定語文除咗中文之外，另一種法定語文係？',
+        options: ['普通話', '英文', '葡文', '法文'],
+        correct: 1,
+        explain: '根據《基本法》第九條及《法定語文條例》，中文同英文同為香港法定語文。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 1,
+        q: '香港 18 區之中，唯一一個完全唔靠海嘅內陸行政區係？',
+        options: ['沙田區', '黃大仙區', '深水埗區', '北區'],
+        correct: 1,
+        explain: '黃大仙區四面分別被沙田、九龍城、觀塘等包圍，係全港唯一沒有海岸線嘅區份。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 1,
+        q: '現時香港紙幣共有三間發鈔銀行，唔包括以下邊一間？',
+        options: ['滙豐銀行', '渣打銀行', '中國銀行（香港）', '恒生銀行'],
+        correct: 3,
+        explain: '香港三間發鈔銀行為滙豐、渣打及中銀香港；10 元膠鈔及硬幣則由香港特區政府發行。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 1,
+        q: '香港邊一個離島以每年農曆四月初八舉行嘅「太平清醮」飄色巡遊同搶包山聞名？',
+        options: ['南丫島', '坪洲', '長洲', '大澳'],
+        correct: 2,
+        explain: '長洲太平清醮已列入國家級非物質文化遺產，平安包同飄色巡遊最具代表性。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 1,
+        q: '香港第一間大學「香港大學」（HKU）係喺邊一年正式創校？',
+        options: ['1887 年', '1911 年', '1945 年', '1963 年'],
+        correct: 1,
+        explain: '香港大學於 1911 年正式成立（前身可追溯至 1887 年香港西醫書院），1912 年開學。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 2,
+        q: '香港最大嘅淡水儲水庫（按儲水量計算，並非水面面積）係邊一個？',
+        options: ['船灣淡水湖', '萬宜水庫', '城門水塘', '大潭水塘'],
+        correct: 1,
+        explain: '萬宜水庫儲水量高達 2.81 億立方米係全港第一；船灣淡水湖則以水面面積居首。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 2,
+        q: '現今香港赤鱲角國際機場係喺邊一年 7 月正式啟用，取代歷史悠久嘅啟德機場？',
+        options: ['1995 年', '1997 年', '1998 年', '2000 年'],
+        correct: 2,
+        explain: '赤鱲角新機場於 1998 年 7 月 6 日正式啟用，啟德機場於前一夜完成歷史任務。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 2,
+        q: '香港地下鐵路（現港鐵）首段通車路線（1979 年 10 月）係由石硤尾站去到邊一個站？',
+        options: ['中環站', '觀塘站', '尖沙咀站', '旺角站'],
+        correct: 1,
+        explain: '1979 年 10 月 1 日首段修正早期系統通車，連接石硤尾至觀塘（翌年 1980 年才過海到中環）。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 2,
+        q: '港鐵現時全港「最深」嘅地底車站係邊一個，月台深入地底超過 70 米？',
+        options: ['金鐘站', '香港大學站', '西營盤站', '何文田站'],
+        correct: 1,
+        explain: '香港大學站深入地底約 70 米，因此興建咗極長嘅高速升降機群連接半山薄扶林道。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 2,
+        q: '「八達通」卡係喺邊一年 9 月正式喺香港推出，成為全球最早大規模應用嘅非接觸式智能交通卡之一？',
+        options: ['1994 年', '1997 年', '2000 年', '2003 年'],
+        correct: 1,
+        explain: '八達通於 1997 年 9 月 1 日正式啟用，名稱取自「四通八達」之意。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 2,
+        q: '香港獨有原生兩棲動物、並以香港地名命名嘅受保護物種「香港瀑蛙」之外，仲有邊種著名稀有青蛙以「盧文氏」命名？',
+        options: ['盧文氏樹蛙', '盧文氏牛蛙', '盧文氏蟾蜍', '盧文氏蠑螈'],
+        correct: 0,
+        explain: '盧文氏樹蛙（Liuixalus romeri）體長僅約 2 厘米，1952 年首次於南丫島發現。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 2,
+        q: '位於新界北區、具有國際重要意義嘅「拉姆薩爾濕地」（Ramsar Site），係香港邊一個自然保護區？',
+        options: ['大埔滘自然護理區', '米埔及內后海灣拉姆薩爾濕地', '鶴咀海岸保護區', '西貢海下灣'],
+        correct: 1,
+        explain: '米埔及內后海灣於 1995 年列為拉姆薩爾濕地，每年吸引數萬隻候鳥（包括黑臉琵鷺）過冬。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 2,
+        q: '香港現時最高嘅摩天大廈係位於西九龍嘅邊一座建築，樓高 484 米？',
+        options: ['國際金融中心二期（IFC 2）', '環球貿易廣場（ICC）', '中環廣場', '中銀大廈'],
+        correct: 1,
+        explain: '環球貿易廣場（ICC）共 118 層、高 484 米，於 2010 年落成；IFC 二期高 412 米排第二。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 2,
+        q: '中環地標「中銀大廈」以節節高升嘅竹子幾何造型聞名，佢係由邊一位世界級華裔建築師設計？',
+        options: ['諾曼·福斯特', '貝聿銘', '安藤忠雄', '扎哈·哈迪德'],
+        correct: 1,
+        explain: '普利茲克建築獎得主貝聿銘設計中銀大廈（1990 年啟用）；隔鄰滙豐總行則由諾曼·福斯特設計。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 2,
+        q: '香港著名嘅「青馬大橋」於 1997 年通車，佢連接青衣島同邊一個小島？',
+        options: ['大嶼山', '馬灣', '坪洲', '汲水門'],
+        correct: 1,
+        explain: '青馬大橋連接青衣同馬灣（因此叫「青馬」），再經汲水門大橋連接大嶼山！'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 2,
+        q: '香港最早一批「公共屋邨」嘅起點，係因 1953 年邊一場大火促成政府興建徙置大廈？',
+        options: ['嘉利大廈大火', '石硤尾大火', '跑馬地馬場大火', '九龍城寨大火'],
+        correct: 1,
+        explain: '1953 年聖誕夜石硤尾木屋區大火令逾五萬人無家可歸，促成香港公營房屋政策誕生（美荷樓現仍保留）。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 2,
+        q: '香港有「東方威尼斯」之稱、以棚屋水道同鹹蛋蝦膏聞名嘅漁村係？',
+        options: ['鯉魚門', '大澳', '西貢', '香港仔'],
+        correct: 1,
+        explain: '位於大嶼山西端嘅大澳保留大批傳統水上棚屋，係香港極具特色嘅漁村社區。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 3,
+        q: '香港史上首位贏得「奧運金牌」嘅運動員係邊一位（1996 年亞特蘭大奧運滑浪風帆）？',
+        options: ['張家朗', '李麗珊', '黃金寶', '何詩蓓'],
+        correct: 1,
+        explain: '「風之后」李麗珊於 1996 年為香港奪得歷來首面奧運金牌，並留下金句「香港運動員唔係垃圾」。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 3,
+        q: '香港嘅市花「洋紫荊」（Bauhinia × blakeana）喺植物學上係一種雜交種，佢最特別嘅繁殖特徵係？',
+        options: ['只在冬天開花', '幾乎唔會結出有繁殖力嘅種子，要靠人工扦插或嫁接繁殖', '只可以喺大帽山泥土生長', '花瓣會隨酸鹼度變色'],
+        correct: 1,
+        explain: '洋紫荊係宮粉羊蹄甲同紅花羊蹄甲嘅天然雜交不育種，全港現存洋紫荊幾乎都係無性繁殖後代！'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 3,
+        q: '連接香港、珠海同澳門嘅「港珠澳大橋」全長約 55 公里，係喺邊一年 10 月正式通車？',
+        options: ['2016 年', '2017 年', '2018 年', '2020 年'],
+        correct: 2,
+        explain: '港珠澳大橋於 2018 年 10 月 24 日正式通車，係全球最長嘅橋隧組合跨海通道。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 3,
+        q: '香港天文台總部位於尖沙咀彌敦道旁嘅小山丘，佢最初係喺邊一年創立？',
+        options: ['1841 年', '1883 年', '1912 年', '1948 年'],
+        correct: 1,
+        explain: '香港天文台創立於 1883 年，最初負責氣象觀測、授時服務及地磁測量，主樓現為法定古蹟。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 3,
+        q: '九龍城區曾經存在過世界聞名、人口密度極高嘅「九龍寨城」，佢最終係喺邊一年完成清拆並改建為公園？',
+        options: ['1987 年', '1990 年', '1994 年', '1997 年'],
+        correct: 2,
+        explain: '九龍寨城於 1993 年開始清拆、1994 年完成，1995 年原址改建成江南園林風格嘅九龍寨城公園。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 3,
+        q: '香港島太平山頂纜車係全亞洲最早嘅纜索鐵路之一，佢早喺邊一年已經正式通車？',
+        options: ['1868 年', '1888 年', '1904 年', '1922 年'],
+        correct: 1,
+        explain: '山頂纜車於 1888 年 5 月 30 日通車（比 1904 年通車嘅香港電車仲早 16 年！）。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 3,
+        q: '根據香港地質歷史，大嶼山同新界東部最古老嘅沉積岩可以追溯到約四億年前嘅邊一個地質紀？',
+        options: ['寒武紀', '泥盆紀（Devonian）', '侏羅紀', '白堊紀'],
+        correct: 1,
+        explain: '香港最古老岩石為船灣淡水湖及赤門海峽一帶嘅泥盆紀黃竹角咀組沉積岩（約 4 億年前）。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 3,
+        q: '香港 18 區之中，哪一個區份嘅「人口數目」長期高踞全港第一位（超過 65 萬人）？',
+        options: ['元朗區', '沙田區', '觀塘區', '葵青區'],
+        correct: 1,
+        explain: '沙田區（包括馬鞍山）與觀塘區、元朗區均為人口大區，其中沙田區長期居全港 18 區人口首位。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 3,
+        q: '香港每年中秋節喺銅鑼灣大坑舉行、擁有過百年歷史嘅國家級非物質文化遺產傳統活動係？',
+        options: ['搶包山', '大坑舞火龍', '飄色巡遊', '點燈儀式'],
+        correct: 1,
+        explain: '大坑舞火龍始於 1880 年，村民插滿線香嘅巨型火龍巡遊祈福驅瘟，流傳至今已逾 140 年。'
+      },
+      {
+        cat: '🇭🇰 香港深度常識', level: 3,
+        q: '香港邊一條跨境直通鐵路係於 2018 年 9 月通車，並喺西九龍站實施「一地兩檢」？',
+        options: ['機場快綫', '廣深港高速鐵路（香港段）', '東鐵綫過海段', '屯馬綫'],
+        correct: 1,
+        explain: '廣深港高鐵香港段於 2018 年 9 月 23 日通車，連接國家高鐵網絡。'
+      }
+    ];
+
+    // Game 5: 極速搶答王 (Kahoot 4-Color HK Teen Trivia)
+    const TRIVIA_QUESTIONS = [
+      {
+        q: '喺香港茶餐廳落單講「茶走」，其實係指邊一款飲品？',
+        options: ['熱奶茶走糖加煉奶', '熱奶茶走奶只留茶底', '凍奶茶走冰', '熱檸檬茶走檸檬'],
+        correct: 0,
+        explain: '「茶走」即係走白砂糖同淡奶，改用煉奶沖製，香滑又帶甜味！'
+      },
+      {
+        q: '香港邊一條港鐵綫嘅代表顏色係「淺紫色」？',
+        options: ['屯馬綫', '將軍澳綫', '東涌綫', '南港島綫'],
+        correct: 1,
+        explain: '將軍澳綫係紫色；屯馬綫係啡色、東涌綫係橙色、南港島綫係青綠色。'
+      },
+      {
+        q: '香港「叮叮」電車主要喺邊一個地區行駛？',
+        options: ['九龍半島', '港島北部', '新界西', '大嶼山'],
+        correct: 1,
+        explain: '香港電車自 1904 年起服務港島北岸，由堅尼地城貫穿至筲箕灣！'
+      },
+      {
+        q: '以下邊一座山係全香港海拔最高嘅山峰？',
+        options: ['太平山', '獅子山', '鳳凰山', '大帽山'],
+        correct: 3,
+        explain: '大帽山高 957 米，係香港第一高峰；鳳凰山 934 米排第二！'
+      },
+      {
+        q: '喺香港中學 DSE 評級中，最高等級係咩？',
+        options: ['A+', '5**', 'Level 7', 'S 級'],
+        correct: 1,
+        explain: 'HKDSE 最高等級為 5**，其次為 5*、5、4、3、2、1。'
+      },
+      {
+        q: '港式茶餐廳術語「靚仔」係指咩食物？',
+        options: ['白粥', '白飯', '凍水', '多士'],
+        correct: 1,
+        explain: '「靚仔」係白飯，「靚女」係白粥，「細蓉」係細碗雲吞麵！'
+      },
+      {
+        q: '香港嘅國際電話區號係咩？',
+        options: ['+853', '+886', '+852', '+86'],
+        correct: 2,
+        explain: '+852 係香港區號，+853 係澳門，+886 係台灣。'
+      },
+      {
+        q: '以下邊一個港鐵站係「四綫轉車站」？',
+        options: ['旺角站', '金鐘站', '九龍塘站', '美孚站'],
+        correct: 1,
+        explain: '金鐘站連接港島綫、荃灣綫、南港島綫同東鐵綫，係超級轉車站！'
+      },
+      {
+        q: '傳統香港「菠蘿包」入面通常有冇真正嘅菠蘿？',
+        options: ['一定有菠蘿粒', '冇，只係酥皮花紋似菠蘿', '有菠蘿醬夾心', '只有假日限定版冇'],
+        correct: 1,
+        explain: '菠蘿包純粹因為表面香脆酥皮裂紋似菠蘿外皮而得名！'
+      },
+      {
+        q: '搭香港紅色公共小巴想喺前面落車，最地道嘅叫法係？',
+        options: ['司機停車呀唔該', '前面有落，唔該！', '叮叮落車', '下一站停一停'],
+        correct: 1,
+        explain: '「前面有落，唔該！」簡短響亮，係香港人必備技能！'
+      },
+      {
+        q: '香港特別行政區區旗上面嘅花係咩花？',
+        options: ['杜鵑花', '洋紫荊', '木棉花', '荷花'],
+        correct: 1,
+        explain: '區旗上是白色五瓣洋紫荊（Bauhinia blakeana），亦係香港市花。'
+      },
+      {
+        q: '以下邊樣唔屬於香港經典街頭「煎釀三寶」常見食材？',
+        options: ['青椒', '矮瓜（茄子）', '豆腐', '西蘭花'],
+        correct: 3,
+        explain: '煎釀三寶最常見係青椒、茄子、豆腐、紅腸同鯪魚肉，好少用西蘭花！'
+      }
+    ];
+
+    // =========================================================================
+    // 3. CENTRAL APPLICATION STATE
+    // =========================================================================
+    const state = {
+      roomPin: '852409',
+      activeView: 'lobby', // 'lobby' | 'games' | 'leaderboard'
+      activeGame: null,    // null | 'charades' | 'undercover' | 'zoomin' | 'pictionary' | 'trivia'
+      teamCount: 4,
+      teams: TEAM_PRESETS.slice(0, 4).map(t => ({ ...t, score: 0 })),
+      players: [
+        { id: 'p1', name: '阿軒', avatar: '🔥', teamId: 't1' },
+        { id: 'p2', name: '嘉欣', avatar: '🧋', teamId: 't1' },
+        { id: 'p3', name: 'Kelvin_DSE', avatar: '⚡', teamId: 't2' },
+        { id: 'p4', name: '魚蛋王', avatar: '😎', teamId: 't2' },
+        { id: 'p5', name: 'MTR飛站', avatar: '🦊', teamId: 't3' },
+        { id: 'p6', name: 'Yuki', avatar: '🌟', teamId: 't3' },
+        { id: 'p7', name: '芝士撈麵', avatar: '🐼', teamId: 't4' },
+        { id: 'p8', name: '阿朗', avatar: '🏀', teamId: 't4' }
+      ],
+      selectedAvatar: AVATARS[0],
+      editingTeamId: null,
+      activeTimer: null,
+      // Game-specific state
+      charades: {
+        category: Object.keys(CHARADES_BANK)[0],
+        duration: 60,
+        teamId: 't1',
+        running: false,
+        timeLeft: 60,
+        deck: [],
+        index: 0,
+        correctWords: [],
+        skippedWords: [],
+        finished: false
+      },
+      undercover: {
+        phase: 'setup', // 'setup' | 'reveal' | 'vote' | 'result'
+        selectedPlayerIds: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'],
+        spyCount: 1,
+        includeBlank: false,
+        pair: null,
+        assignments: [], // { playerId, name, avatar, teamId, role: 'civil'|'spy'|'blank', word, viewed, eliminated }
+        activeRevealId: null,
+        wordVisible: false,
+        winner: null, // 'civil' | 'spy'
+        discussTime: 60,
+        discussRunning: false
+      },
+      zoomin: {
+        index: 0,
+        zoomLevel: 0, // 0: 4.5x (300pts), 1: 2.8x (200pts), 2: 1.7x (100pts), 3: 1.0x (reveal)
+        showHint: false,
+        mode: 'quiz', // 'quiz' | 'host'
+        selectedTeamId: 't1',
+        answered: false,
+        wrongOptions: []
+      },
+      gkquiz: {
+        category: 'ALL',
+        difficulty: 'ALL',  // 'ALL' | 'HARD' (level>=2) | 'EXTREME' (level===3)
+        count: 16,          // 8 | 16 | 32
+        mode: 'compulsory', // 'compulsory' (必答題) | 'buzz' (搶答題)
+        penalty: true,      // -50 pts in buzz mode
+        teamId: 't1',
+        deck: [],
+        index: 0,
+        timeLeft: 15,
+        running: false,
+        started: false,
+        answered: false,
+        selectedOption: null,
+        finished: false,
+        correctCount: 0,
+        sessionPoints: 0
+      },
+      trivia: {
+        index: 0,
+        teamId: 't1',
+        timeLeft: 20,
+        running: false,
+        answered: false,
+        selectedOption: null,
+        streak: 0,
+        finished: false,
+        sessionPoints: 0
+      }
+    };
+
+    // Optional cross-tab BroadcastChannel sync
+    let bc = null;
+    try {
+      if ('BroadcastChannel' in window) {
+        bc = new BroadcastChannel('hk_partyhub_v1');
+        bc.onmessage = (ev) => {
+          if (ev.data && ev.data.type === 'PLAYER_JOIN' && ev.data.pin === state.roomPin) {
+            addPlayerInternal(ev.data.player.name, ev.data.player.avatar, ev.data.player.teamId, false);
+          }
+        };
+      }
+    } catch (_) {}
+
+    // =========================================================================
+    // 4. UTILITIES (TOAST, TIMER, CONFETTI, PIN FORMAT, QR)
+    // =========================================================================
+    function formatPin(pin) {
+      return pin.slice(0, 3) + ' ' + pin.slice(3);
+    }
+
+    function showToast(msg, tone = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        info: 'bg-purple-900/95 border-purple-400/50 text-white',
+        success: 'bg-emerald-600/95 border-emerald-300/60 text-white',
+        warn: 'bg-amber-500/95 border-yellow-200/70 text-purple-950',
+        error: 'bg-rose-600/95 border-rose-300/60 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-xl text-sm font-extrabold pop-in ${colors[tone] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    function clearActiveTimer() {
+      if (state.activeTimer) {
+        clearInterval(state.activeTimer);
+        state.activeTimer = null;
+      }
+    }
+
+    function fireConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 90, spread: 75, origin: { y: 0.62 } });
+      }
+    }
+
+    function addTeamScore(teamId, delta, reason = '') {
+      const team = state.teams.find(t => t.id === teamId);
+      if (!team) return;
+      team.score = Math.max(0, team.score + delta);
+      renderMiniScores();
+      if (state.activeView === 'leaderboard') renderLeaderboard();
+      if (state.activeView === 'lobby') renderTeamsGrid();
+      if (reason) {
+        showToast(`${team.emoji} ${team.name} ${delta >= 0 ? '+' : ''}${delta} 分（${reason}）`, delta >= 0 ? 'success' : 'warn');
+      }
+    }
+
+    function getJoinUrl() {
+      const base = window.location.href.split('#')[0];
+      return `${base}#join=${state.roomPin}`;
+    }
+
+    function renderQRCode() {
+      const el = document.getElementById('qrcode');
+      if (!el) return;
+      el.innerHTML = '';
+      const url = getJoinUrl();
+      if (typeof QRCode === 'function') {
+        try {
+          new QRCode(el, {
+            text: url,
+            width: 136,
+            height: 136,
+            colorDark: '#25076B',
+            colorLight: '#FFFFFF',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          return;
+        } catch (_) {}
+      }
+      // Fallback deterministic SVG QR matrix with authentic finder patterns if CDN unavailable
+      const size = 21;
+      let seed = Number(state.roomPin) || 852409;
+      const nextBit = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return (seed >>> 28) & 1; };
+      const inFinder = (r, c) =>
+        (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+      const finderOn = (r, c) => {
+        const lr = r >= size - 7 ? r - (size - 7) : r;
+        const lc = c >= size - 7 ? c - (size - 7) : c;
+        return lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+      };
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          let on = false;
+          if (inFinder(r, c)) on = finderOn(r, c);
+          else if ((r === 7 && (c < 8 || c >= size - 8)) || (c === 7 && (r < 8 || r >= size - 8)) || (r === size - 8 && c < 8) || (c === size - 8 && r < 8)) on = false;
+          else if (r === 6 || c === 6) on = (r + c) % 2 === 0;
+          else on = nextBit() === 1;
+          if (on) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#25076B"/>`;
+        }
+      }
+      el.innerHTML = `<svg viewBox="-1 -1 ${size + 2} ${size + 2}" class="w-36 h-36 rounded-lg bg-white" role="img" aria-label="QR Code PIN ${state.roomPin}">${rects}</svg>`;
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('已複製到剪貼簿！', 'success')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('已複製到剪貼簿！', 'success'); }
+      catch (_) { showToast('請手動複製房間號碼：' + formatPin(state.roomPin), 'warn'); }
+      ta.remove();
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & VIEW RENDERING
+    // =========================================================================
+    function switchView(view) {
+      clearActiveTimer();
+      state.charades.running = false;
+      state.gkquiz.running = false;
+      state.trivia.running = false;
+      state.undercover.discussRunning = false;
+
+      state.activeView = view;
+      ['lobby', 'games', 'leaderboard'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = active
+          ? 'nav-tab tap-target px-4 py-2 rounded-xl text-sm font-black transition flex items-center gap-1.5 bg-yellow-400 text-purple-950 shadow'
+          : 'nav-tab tap-target px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 text-purple-100 hover:bg-white/10';
+      });
+      document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = active
+          ? 'mobile-nav-tab tap-target flex flex-col items-center justify-center py-1 rounded-2xl bg-yellow-400/20 text-yellow-300 transition'
+          : 'mobile-nav-tab tap-target flex flex-col items-center justify-center py-1 rounded-2xl text-purple-200/80 active:bg-white/10 transition';
+      });
+
+      if (view === 'lobby') {
+        renderTeamsGrid();
+        renderLobbyGamesPreview();
+      } else if (view === 'games') {
+        if (state.activeGame) {
+          openGame(state.activeGame);
+        } else {
+          renderGamesHub();
+        }
+      } else if (view === 'leaderboard') {
+        renderLeaderboard();
+      }
+      refreshIcons();
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    function renderMiniScores() {
+      const html = state.teams.map(t => `
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full ${t.badge} text-white text-xs font-extrabold shadow-sm">
+          <span>${t.emoji}</span>
+          <span class="hidden sm:inline">${t.name}</span>
+          <span class="bg-black/25 px-1.5 py-0.5 rounded-full font-black">${t.score}</span>
+        </span>
+      `).join('');
+      const s1 = document.getElementById('miniScoreStrip');
+      const s2 = document.getElementById('stageMiniScores');
+      if (s1) s1.innerHTML = html;
+      if (s2) s2.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 6. LOBBY & TEAM GROUPING LOGIC
+    // =========================================================================
+    function syncTeamCount(count) {
+      state.teamCount = count;
+      const oldScores = {};
+      const oldNames = {};
+      state.teams.forEach(t => { oldScores[t.id] = t.score; oldNames[t.id] = t.name; });
+
+      state.teams = TEAM_PRESETS.slice(0, count).map(preset => ({
+        ...preset,
+        name: oldNames[preset.id] || preset.name,
+        score: oldScores[preset.id] || 0
+      }));
+
+      // Reassign any players belonging to removed teams
+      const validIds = new Set(state.teams.map(t => t.id));
+      state.players.forEach((p, idx) => {
+        if (!validIds.has(p.teamId)) {
+          p.teamId = state.teams[idx % state.teams.length].id;
+        }
+      });
+
+      // Keep active game team pointers valid
+      if (!validIds.has(state.charades.teamId)) state.charades.teamId = state.teams[0].id;
+      if (!validIds.has(state.zoomin.selectedTeamId)) state.zoomin.selectedTeamId = state.teams[0].id;
+      if (!validIds.has(state.gkquiz.teamId)) state.gkquiz.teamId = state.teams[0].id;
+      if (!validIds.has(state.trivia.teamId)) state.trivia.teamId = state.teams[0].id;
+
+      renderTeamsGrid();
+      renderMiniScores();
+    }
+
+    function getLeastPopulatedTeamId() {
+      const counts = {};
+      state.teams.forEach(t => counts[t.id] = 0);
+      state.players.forEach(p => { if (counts[p.teamId] !== undefined) counts[p.teamId]++; });
+      return state.teams.reduce((best, t) => counts[t.id] < counts[best.id] ? t : best, state.teams[0]).id;
+    }
+
+    function addPlayerInternal(name, avatar, teamChoice = 'auto', broadcast = true) {
+      const cleanName = String(name || '').trim();
+      if (!cleanName) return;
+      const teamId = (teamChoice && teamChoice !== 'auto' && state.teams.some(t => t.id === teamChoice))
+        ? teamChoice
+        : getLeastPopulatedTeamId();
+      const player = {
+        id: 'p' + Date.now() + Math.floor(Math.random() * 1000),
+        name: cleanName,
+        avatar: avatar || AVATARS[Math.floor(Math.random() * AVATARS.length)],
+        teamId
+      };
+      state.players.push(player);
+      SoundFX.join();
+      renderTeamsGrid();
+      const team = state.teams.find(t => t.id === teamId);
+      showToast(`${player.avatar} ${player.name} 已加入 ${team ? team.name : ''}！`, 'success');
+      if (broadcast && bc) {
+        try { bc.postMessage({ type: 'PLAYER_JOIN', pin: state.roomPin, player }); } catch (_) {}
+      }
+    }
+
+    function shuffleTeamsBalanced() {
+      const shuffled = [...state.players].sort(() => Math.random() - 0.5);
+      shuffled.forEach((p, idx) => {
+        p.teamId = state.teams[idx % state.teams.length].id;
+      });
+      SoundFX.click();
+      renderTeamsGrid();
+      showToast(`已將 ${state.players.length} 位參加者隨機平均分入 ${state.teams.length} 組！`, 'info');
+    }
+
+    function cyclePlayerTeam(playerId) {
+      const p = state.players.find(x => x.id === playerId);
+      if (!p) return;
+      const curIdx = state.teams.findIndex(t => t.id === p.teamId);
+      const nextTeam = state.teams[(curIdx + 1) % state.teams.length];
+      p.teamId = nextTeam.id;
+      SoundFX.click();
+      renderTeamsGrid();
+    }
+
+    function removePlayer(playerId) {
+      state.players = state.players.filter(p => p.id !== playerId);
+      state.undercover.selectedPlayerIds = state.undercover.selectedPlayerIds.filter(id => id !== playerId);
+      renderTeamsGrid();
+    }
+
+    function renderTeamsGrid() {
+      document.getElementById('lobbyPlayerCount').textContent = state.players.length;
+      const grid = document.getElementById('teamsGrid');
+      grid.innerHTML = state.teams.map(team => {
+        const members = state.players.filter(p => p.teamId === team.id);
+        return `
+          <div class="rounded-2xl bg-gradient-to-br ${team.bg} p-3.5 border ${team.border} shadow-lg flex flex-col justify-between min-h-[126px]">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-lg">${team.emoji}</span>
+                <span class="font-black text-sm sm:text-base truncate">${team.name}</span>
+                <button data-edit-team="${team.id}" title="修改隊名" class="p-1 rounded-lg bg-black/20 hover:bg-black/35 text-white/80 hover:text-white">
+                  <i data-lucide="pencil" class="w-3 h-3"></i>
+                </button>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[11px] font-bold bg-black/25 px-2 py-0.5 rounded-full">${members.length} 人</span>
+                <span class="text-xs font-black bg-white/25 px-2 py-0.5 rounded-full">${team.score} 分</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${members.length === 0
+                ? `<span class="text-xs text-white/70 italic">暫無組員（點擊其他隊玩家可調組）</span>`
+                : members.map(m => `
+                  <span class="inline-flex items-center gap-1 bg-black/25 hover:bg-black/40 pl-2 pr-1 py-1 rounded-xl text-xs font-bold border border-white/15 transition">
+                    <button data-cycle-player="${m.id}" title="點擊換去下一組" class="flex items-center gap-1">
+                      <span>${m.avatar}</span>
+                      <span>${m.name}</span>
+                    </button>
+                    <button data-remove-player="${m.id}" title="移除玩家" class="w-4 h-4 rounded-full hover:bg-rose-500/80 flex items-center justify-center text-white/75 hover:text-white ml-0.5">×</button>
+                  </span>
+                `).join('')
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+      refreshIcons();
+    }
+
+    function renderLobbyGamesPreview() {
+      const container = document.getElementById('lobbyGamesPreview');
+      container.innerHTML = GAMES_CATALOG.map(g => `
+        <button data-launch-game="${g.id}" class="kahoot-btn text-left rounded-2xl bg-gradient-to-br ${g.gradient} p-3.5 border border-white/20 shadow-lg hover:brightness-110 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-1 mb-2">
+            <span class="text-2xl">${g.emoji}</span>
+            <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-black/30 text-white">${g.tag}</span>
+          </div>
+          <div>
+            <div class="font-black text-sm leading-tight">${g.title}</div>
+            <div class="text-[11px] text-white/80 mt-0.5 line-clamp-1">${g.subtitle}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 7. GAMES HUB & ROUTER
+    // =========================================================================
+    function renderGamesHub() {
+      state.activeGame = null;
+      clearActiveTimer();
+      document.getElementById('games-hub').classList.remove('hidden');
+      document.getElementById('game-stage').classList.add('hidden');
+      renderMiniScores();
+
+      const grid = document.getElementById('gamesCardGrid');
+      grid.innerHTML = GAMES_CATALOG.map(g => `
+        <div class="glass-card rounded-3xl overflow-hidden shadow-xl flex flex-col justify-between border border-white/15 hover:border-yellow-300/60 transition">
+          <div class="bg-gradient-to-br ${g.gradient} p-5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-4xl float-slow">${g.emoji}</div>
+              <span class="px-2.5 py-1 rounded-full bg-black/30 text-xs font-black tracking-wide">${g.tag}</span>
+            </div>
+            <h2 class="text-xl font-black mt-3">${g.title}</h2>
+            <p class="text-xs font-bold text-white/85 mt-0.5">${g.subtitle}</p>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+            <p class="text-sm text-purple-100 leading-relaxed">${g.desc}</p>
+            <div class="space-y-3">
+              <div class="flex items-center gap-2 text-xs font-bold text-purple-200">
+                <span class="px-2.5 py-1 rounded-lg bg-white/10">👥 ${g.players}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white/10">⏱️ ${g.duration}</span>
+              </div>
+              <button data-launch-game="${g.id}" class="kahoot-btn w-full py-3 rounded-2xl bg-yellow-400 hover:bg-yellow-300 border-b-4 border-yellow-600 text-purple-950 font-black text-sm flex items-center justify-center gap-2">
+                <span>立即開局</span>
+                <i data-lucide="play" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      refreshIcons();
+    }
+
+    function openGame(gameId) {
+      clearActiveTimer();
+      state.activeGame = gameId;
+      if (state.activeView !== 'games') {
+        state.activeView = 'games';
+        ['lobby', 'games', 'leaderboard'].forEach(v => {
+          document.getElementById(`view-${v}`).classList.toggle('hidden', v !== 'games');
+        });
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const active = btn.dataset.nav === 'games';
+          btn.className = active
+            ? 'nav-tab tap-target px-4 py-2 rounded-xl text-sm font-black transition flex items-center gap-1.5 bg-yellow-400 text-purple-950 shadow'
+            : 'nav-tab tap-target px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 text-purple-100 hover:bg-white/10';
+        });
+        document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
+          const active = btn.dataset.nav === 'games';
+          btn.className = active
+            ? 'mobile-nav-tab tap-target flex flex-col items-center justify-center py-1 rounded-2xl bg-yellow-400/20 text-yellow-300 transition'
+            : 'mobile-nav-tab tap-target flex flex-col items-center justify-center py-1 rounded-2xl text-purple-200/80 active:bg-white/10 transition';
+        });
+      }
+      document.getElementById('games-hub').classList.add('hidden');
+      document.getElementById('game-stage').classList.remove('hidden');
+      const meta = GAMES_CATALOG.find(g => g.id === gameId);
+      document.getElementById('stageGameTitle').textContent = `${meta.emoji} ${meta.title}`;
+      renderMiniScores();
+
+      if (gameId === 'charades') renderCharadesGame();
+      else if (gameId === 'undercover') renderUndercoverGame();
+      else if (gameId === 'zoomin') renderZoomInGame();
+      else if (gameId === 'gkquiz') renderGkQuizGame();
+      else if (gameId === 'trivia') renderTriviaGame();
+
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // GAME 1: 📺 大電視 (CHARADES)
+    // =========================================================================
+    function renderCharadesGame() {
+      const c = state.charades;
+      const mount = document.getElementById('gameMount');
+
+      if (!c.running && !c.finished) {
+        mount.innerHTML = `
+          <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-3xl mx-auto space-y-6">
+            <div class="text-center space-y-1">
+              <div class="text-5xl">📺</div>
+              <h2 class="text-2xl sm:text-3xl font-black">大電視準備區</h2>
+              <p class="text-sm text-purple-200">一名組員背向大螢幕負責估，其餘組員做動作或形容（唔可以講題目字眼）！</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="bg-black/25 p-4 rounded-2xl border border-white/10">
+                <label class="block text-xs font-bold text-purple-200 mb-2">今輪出戰組別</label>
+                <select id="chTeamSelect" class="w-full px-3 py-2.5 rounded-xl bg-white text-slate-900 font-black text-sm">
+                  ${state.teams.map(t => `<option value="${t.id}" ${t.id === c.teamId ? 'selected' : ''}>${t.emoji} ${t.name}</option>`).join('')}
+                </select>
+              </div>
+              <div class="bg-black/25 p-4 rounded-2xl border border-white/10">
+                <label class="block text-xs font-bold text-purple-200 mb-2">題目類別</label>
+                <select id="chCatSelect" class="w-full px-3 py-2.5 rounded-xl bg-white text-slate-900 font-black text-sm">
+                  <option value="ALL" ${c.category === 'ALL' ? 'selected' : ''}>🌟 全部混合大亂鬥</option>
+                  ${Object.keys(CHARADES_BANK).map(cat => `<option value="${cat}" ${cat === c.category ? 'selected' : ''}>${cat}</option>`).join('')}
+                </select>
+              </div>
+              <div class="bg-black/25 p-4 rounded-2xl border border-white/10">
+                <label class="block text-xs font-bold text-purple-200 mb-2">限時秒數</label>
+                <select id="chDurSelect" class="w-full px-3 py-2.5 rounded-xl bg-white text-slate-900 font-black text-sm">
+                  <option value="60" ${c.duration === 60 ? 'selected' : ''}>60 秒（標準）</option>
+                  <option value="90" ${c.duration === 90 ? 'selected' : ''}>90 秒（加長）</option>
+                  <option value="120" ${c.duration === 120 ? 'selected' : ''}>120 秒（馬拉松）</option>
+                </select>
+              </div>
+            </div>
+            <button id="chStartBtn" class="kahoot-btn w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-b-4 border-emerald-700 text-white font-black text-xl shadow-xl">
+              🎬 3、2、1 開始大電視！
+            </button>
+          </div>
+        `;
+        document.getElementById('chTeamSelect').onchange = e => { c.teamId = e.target.value; };
+        document.getElementById('chCatSelect').onchange = e => { c.category = e.target.value; };
+        document.getElementById('chDurSelect').onchange = e => { c.duration = Number(e.target.value); };
+        document.getElementById('chStartBtn').onclick = startCharadesRound;
+        return;
+      }
+
+      if (c.finished) {
+        const team = state.teams.find(t => t.id === c.teamId);
+        const pts = c.correctWords.length * 100;
+        mount.innerHTML = `
+          <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-3xl mx-auto space-y-6 text-center">
+            <div class="text-5xl">🎉</div>
+            <h2 class="text-2xl sm:text-3xl font-black">${team.emoji} ${team.name} 回合結束！</h2>
+            <div class="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-yellow-400 text-purple-950 font-black text-2xl shadow-lg">
+              <span>答中 ${c.correctWords.length} 題</span>
+              <span>•</span>
+              <span>+${pts} 分</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+              <div class="bg-emerald-950/50 border border-emerald-400/30 rounded-2xl p-4">
+                <div class="text-xs font-black text-emerald-300 mb-2">✅ 答中詞語 (${c.correctWords.length})</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${c.correctWords.length ? c.correctWords.map(w => `<span class="px-2.5 py-1 rounded-lg bg-emerald-600/60 text-xs font-bold">${w}</span>`).join('') : '<span class="text-xs text-white/60">未有答中</span>'}
+                </div>
+              </div>
+              <div class="bg-amber-950/50 border border-amber-400/30 rounded-2xl p-4">
+                <div class="text-xs font-black text-amber-300 mb-2">⏭️ 跳過詞語 (${c.skippedWords.length})</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${c.skippedWords.length ? c.skippedWords.map(w => `<span class="px-2.5 py-1 rounded-lg bg-amber-600/50 text-xs font-bold">${w}</span>`).join('') : '<span class="text-xs text-white/60">一題都冇跳過！</span>'}
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-3">
+              <button id="chPlayAgainBtn" class="kahoot-btn px-6 py-3 rounded-2xl bg-yellow-400 hover:bg-yellow-300 border-b-4 border-yellow-600 text-purple-950 font-black">下一組繼續玩</button>
+              <button id="chToBoardBtn" class="kahoot-btn px-6 py-3 rounded-2xl bg-white/15 hover:bg-white/25 font-bold">睇排行榜 🏆</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('chPlayAgainBtn').onclick = () => {
+          const curIdx = state.teams.findIndex(t => t.id === c.teamId);
+          c.teamId = state.teams[(curIdx + 1) % state.teams.length].id;
+          c.finished = false;
+          renderCharadesGame();
+        };
+        document.getElementById('chToBoardBtn').onclick = () => switchView('leaderboard');
+        return;
+      }
+
+      // Active Playing View
+      const team = state.teams.find(t => t.id === c.teamId);
+      const word = c.deck[c.index % c.deck.length];
+      const pct = Math.max(0, Math.round((c.timeLeft / c.duration) * 100));
+      mount.innerHTML = `
+        <div class="glass-card rounded-3xl p-5 sm:p-8 max-w-4xl mx-auto space-y-6 text-center">
+          <div class="flex items-center justify-between gap-3">
+            <span class="px-3.5 py-1.5 rounded-full ${team.badge} font-black text-sm">${team.emoji} ${team.name}</span>
+            <div class="text-3xl sm:text-4xl font-black ${c.timeLeft <= 10 ? 'text-rose-400 animate-pulse' : 'text-yellow-300'}" id="chTimerDisplay">${c.timeLeft}s</div>
+            <span class="px-3.5 py-1.5 rounded-full bg-emerald-500/30 border border-emerald-400/40 font-black text-sm text-emerald-200">已中：${c.correctWords.length} 題</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-black/35 overflow-hidden">
+            <div id="chProgressBar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-400 to-rose-500 transition-all duration-300" style="width:${pct}%"></div>
+          </div>
+          <!-- Giant TV Screen Card (Supports iOS/iPadOS Touch Swipe!) -->
+          <div id="chSwipeCard" class="rounded-3xl bg-white text-purple-950 py-12 sm:py-20 px-5 sm:px-6 shadow-2xl border-8 border-purple-300/60 select-none">
+            <div class="text-xs font-extrabold uppercase tracking-widest text-purple-500 mb-2">大電視題目（估嘅人唔好偷睇！支援左撥跳過／右撥答中）</div>
+            <div id="chCurrentWord" class="text-4xl sm:text-7xl font-black tracking-tight break-words">${word}</div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <button id="chSkipBtn" class="kahoot-btn py-5 rounded-2xl bg-amber-500 hover:bg-amber-400 border-b-4 border-amber-700 text-purple-950 font-black text-xl sm:text-2xl shadow-xl">
+              ⏭️ 跳過 (P)
+            </button>
+            <button id="chCorrectBtn" class="kahoot-btn py-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-b-4 border-emerald-700 text-white font-black text-xl sm:text-2xl shadow-xl">
+              ✅ 答中 +100分 (Space)
+            </button>
+          </div>
+          <button id="chEndEarlyBtn" class="text-xs font-bold text-purple-200 hover:text-white underline">提早結束今輪</button>
+        </div>
+      `;
+      document.getElementById('chSkipBtn').onclick = () => charadesAction('skip');
+      document.getElementById('chCorrectBtn').onclick = () => charadesAction('correct');
+      document.getElementById('chEndEarlyBtn').onclick = finishCharadesRound;
+      const swipeCard = document.getElementById('chSwipeCard');
+      if (swipeCard) {
+        let sx = 0;
+        swipeCard.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+        swipeCard.addEventListener('touchend', e => {
+          const dx = e.changedTouches[0].clientX - sx;
+          if (dx > 60) charadesAction('correct');
+          else if (dx < -60) charadesAction('skip');
+        }, { passive: true });
+      }
+    }
+
+    function startCharadesRound() {
+      const c = state.charades;
+      let words = [];
+      if (c.category === 'ALL') {
+        Object.values(CHARADES_BANK).forEach(arr => words.push(...arr));
+      } else {
+        words = [...(CHARADES_BANK[c.category] || [])];
+      }
+      c.deck = words.sort(() => Math.random() - 0.5);
+      c.index = 0;
+      c.correctWords = [];
+      c.skippedWords = [];
+      c.timeLeft = c.duration;
+      c.running = true;
+      c.finished = false;
+      SoundFX.click();
+      renderCharadesGame();
+
+      clearActiveTimer();
+      state.activeTimer = setInterval(() => {
+        c.timeLeft--;
+        const td = document.getElementById('chTimerDisplay');
+        const pb = document.getElementById('chProgressBar');
+        if (td) {
+          td.textContent = c.timeLeft + 's';
+          if (c.timeLeft <= 10) td.className = 'text-3xl sm:text-4xl font-black text-rose-400 animate-pulse';
+        }
+        if (pb) pb.style.width = Math.max(0, Math.round((c.timeLeft / c.duration) * 100)) + '%';
+        if (c.timeLeft <= 5 && c.timeLeft > 0) SoundFX.tick();
+        if (c.timeLeft <= 0) finishCharadesRound();
+      }, 1000);
+    }
+
+    function charadesAction(type) {
+      const c = state.charades;
+      if (!c.running) return;
+      const word = c.deck[c.index % c.deck.length];
+      if (type === 'correct') {
+        c.correctWords.push(word);
+        SoundFX.correct();
+      } else {
+        c.skippedWords.push(word);
+        SoundFX.click();
+      }
+      c.index++;
+      renderCharadesGame();
+    }
+
+    function finishCharadesRound() {
+      clearActiveTimer();
+      const c = state.charades;
+      c.running = false;
+      c.finished = true;
+      const pts = c.correctWords.length * 100;
+      if (pts > 0) {
+        addTeamScore(c.teamId, pts, '大電視');
+        SoundFX.fanfare();
+        fireConfetti();
+      } else {
+        SoundFX.timeUp();
+      }
+      renderCharadesGame();
+    }
+
+    // =========================================================================
+    // GAME 2: 🕵️ 誰是卧底 (WHO IS THE UNDERCOVER)
+    // =========================================================================
+    function renderUndercoverGame() {
+      const u = state.undercover;
+      const mount = document.getElementById('gameMount');
+
+      // Keep selectedPlayerIds synced with current players
+      const validPids = new Set(state.players.map(p => p.id));
+      u.selectedPlayerIds = u.selectedPlayerIds.filter(id => validPids.has(id));
+      if (u.selectedPlayerIds.length < 4 && state.players.length >= 4) {
+        u.selectedPlayerIds = state.players.slice(0, Math.min(6, state.players.length)).map(p => p.id);
+      }
+
+      if (u.phase === 'setup') {
+        mount.innerHTML = `
+          <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto space-y-6">
+            <div class="text-center space-y-1">
+              <div class="text-5xl">🕵️</div>
+              <h2 class="text-2xl sm:text-3xl font-black">誰是卧底設定</h2>
+              <p class="text-sm text-purple-200">每個人逐一喺螢幕私密睇詞語，再用一句說話形容自己嘅詞語，每輪投票揪出卧底！</p>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-sm font-black text-yellow-300">選擇參與玩家（至少 4 人，已選 ${u.selectedPlayerIds.length} 人）</label>
+                <button id="ucSelectAllBtn" class="text-xs font-bold text-purple-200 hover:text-white underline">全選大廳玩家</button>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${state.players.map(p => {
+                  const sel = u.selectedPlayerIds.includes(p.id);
+                  const team = state.teams.find(t => t.id === p.teamId);
+                  return `
+                    <button data-uc-toggle="${p.id}" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 ${sel ? 'bg-yellow-400 text-purple-950 border-yellow-200 shadow' : 'bg-white/10 text-white/75 border-white/15 hover:bg-white/20'}">
+                      <span>${p.avatar}</span>
+                      <span>${p.name}</span>
+                      <span class="text-[10px] opacity-75">(${team ? team.emoji : ''})</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="bg-black/25 p-4 rounded-2xl border border-white/10 flex items-center justify-between">
+                <div>
+                  <div class="font-black text-sm">卧底人數</div>
+                  <div class="text-xs text-purple-200">建議 4-6 人用 1 名，7 人以上用 2 名</div>
+                </div>
+                <select id="ucSpyCount" class="px-3 py-2 rounded-xl bg-white text-slate-900 font-black text-sm">
+                  <option value="1" ${u.spyCount === 1 ? 'selected' : ''}>1 名卧底</option>
+                  <option value="2" ${u.spyCount === 2 ? 'selected' : ''}>2 名卧底</option>
+                </select>
+              </div>
+              <label class="bg-black/25 p-4 rounded-2xl border border-white/10 flex items-center justify-between cursor-pointer">
+                <div>
+                  <div class="font-black text-sm">加入「白板」角色</div>
+                  <div class="text-xs text-purple-200">白板唔知詞語，要靠聽人講估同扮平民！</div>
+                </div>
+                <input id="ucBlankToggle" type="checkbox" ${u.includeBlank ? 'checked' : ''} class="w-5 h-5 accent-yellow-400" />
+              </label>
+            </div>
+
+            <button id="ucStartBtn" class="kahoot-btn w-full py-4 rounded-2xl bg-blue-500 hover:bg-blue-400 border-b-4 border-blue-700 text-white font-black text-lg shadow-xl">
+              🃏 隨機抽詞並開始派牌！
+            </button>
+          </div>
+        `;
+        mount.querySelectorAll('[data-uc-toggle]').forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.dataset.ucToggle;
+            if (u.selectedPlayerIds.includes(id)) u.selectedPlayerIds = u.selectedPlayerIds.filter(x => x !== id);
+            else u.selectedPlayerIds.push(id);
+            SoundFX.click();
+            renderUndercoverGame();
+          };
+        });
+        document.getElementById('ucSelectAllBtn').onclick = () => {
+          u.selectedPlayerIds = state.players.map(p => p.id);
+          renderUndercoverGame();
+        };
+        document.getElementById('ucSpyCount').onchange = e => { u.spyCount = Number(e.target.value); };
+        document.getElementById('ucBlankToggle').onchange = e => { u.includeBlank = e.target.checked; };
+        document.getElementById('ucStartBtn').onclick = startUndercoverRound;
+        return;
+      }
+
+      if (u.phase === 'reveal') {
+        const allViewed = u.assignments.every(a => a.viewed);
+        const active = u.assignments.find(a => a.playerId === u.activeRevealId);
+        mount.innerHTML = `
+          <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto space-y-6">
+            <div class="text-center space-y-1">
+              <span class="px-3 py-1 rounded-full bg-blue-500/30 border border-blue-400/40 text-xs font-black">主題：${u.pair.cat}</span>
+              <h2 class="text-2xl font-black mt-2">🔒 第一階段：輪流私密睇詞</h2>
+              <p class="text-sm text-purple-200">請將裝置傳畀對應同學，點自己名偷睇詞語，記住後撳「收起」交畀下一位！</p>
+            </div>
+
+            ${active ? `
+              <div class="rounded-3xl bg-purple-950/90 border-2 border-yellow-400 p-6 sm:p-8 text-center space-y-4 pop-in">
+                <div class="text-4xl">${active.avatar}</div>
+                <div class="text-xl font-black">請確認你係「${active.name}」本人</div>
+                ${u.wordVisible ? `
+                  <div class="py-6 px-4 rounded-2xl bg-white text-purple-950">
+                    <div class="text-xs font-bold text-purple-500 mb-1">你的秘密詞語</div>
+                    <div class="text-4xl sm:text-5xl font-black">${active.role === 'blank' ? '⬜ 你係白板！' : active.word}</div>
+                    ${active.role === 'blank' ? '<div class="text-xs text-slate-600 font-bold mt-2">聽清楚其他人嘅形容，努力扮平民啦！</div>' : ''}
+                  </div>
+                  <button id="ucDoneViewBtn" class="kahoot-btn px-8 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-b-4 border-emerald-700 font-black text-base">
+                    ✅ 記住咗！收起並交畀下一位
+                  </button>
+                ` : `
+                  <button id="ucPeekBtn" class="kahoot-btn px-8 py-4 rounded-2xl bg-yellow-400 hover:bg-yellow-300 border-b-4 border-yellow-600 text-purple-950 font-black text-lg">
+                    👀 點擊揭開我的詞語
+                  </button>
+                `}
+              </div>
+            ` : `
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                ${u.assignments.map(a => `
+                  <button data-uc-open="${a.playerId}" class="kahoot-btn p-4 rounded-2xl border text-center transition ${a.viewed ? 'bg-emerald-600/30 border-emerald-400/50' : 'bg-white/10 hover:bg-white/20 border-white/20'}">
+                    <div class="text-3xl mb-1">${a.avatar}</div>
+                    <div class="font-black text-sm">${a.name}</div>
+                    <div class="text-[11px] font-bold mt-1 ${a.viewed ? 'text-emerald-300' : 'text-yellow-300'}">${a.viewed ? '✅ 已睇詞' : '🔒 未睇詞'}</div>
+                  </button>
+                `).join('')}
+              </div>
+              <div class="flex flex-wrap justify-between items-center gap-3 pt-2">
+                <button id="ucBackSetupBtn" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">重新抽詞</button>
+                <button id="ucToVoteBtn" class="kahoot-btn px-6 py-3 rounded-2xl ${allViewed ? 'bg-emerald-500 hover:bg-emerald-400 border-emerald-700' : 'bg-amber-500 hover:bg-amber-400 border-amber-700 text-purple-950'} border-b-4 font-black text-sm">
+                  ${allViewed ? '🚀 全部人已睇詞，進入發言＆投票！' : '跳過未睇詞，直接開始發言'}
+                </button>
+              </div>
+            `}
+          </div>
+        `;
+        if (active) {
+          if (!u.wordVisible) {
+            document.getElementById('ucPeekBtn').onclick = () => { u.wordVisible = true; SoundFX.click(); renderUndercoverGame(); };
+          } else {
+            document.getElementById('ucDoneViewBtn').onclick = () => {
+              active.viewed = true;
+              u.activeRevealId = null;
+              u.wordVisible = false;
+              SoundFX.click();
+              renderUndercoverGame();
+            };
+          }
+        } else {
+          mount.querySelectorAll('[data-uc-open]').forEach(btn => {
+            btn.onclick = () => {
+              u.activeRevealId = btn.dataset.ucOpen;
+              u.wordVisible = false;
+              SoundFX.click();
+              renderUndercoverGame();
+            };
+          });
+          document.getElementById('ucBackSetupBtn').onclick = () => { u.phase = 'setup'; renderUndercoverGame(); };
+          document.getElementById('ucToVoteBtn').onclick = () => { u.phase = 'vote'; u.discussTime = 60; renderUndercoverGame(); };
+        }
+        return;
+      }
+
+      if (u.phase === 'vote') {
+        const aliveSpies = u.assignments.filter(a => !a.eliminated && a.role !== 'civil').length;
+        mount.innerHTML = `
+          <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-black text-yellow-300">主題：${u.pair.cat} ｜ 場上尚餘卧底/白板：${aliveSpies} 人</span>
+                <h2 class="text-2xl font-black">🗣️ 發言與投票淘汰</h2>
+              </div>
+              <div class="flex items-center gap-2 bg-black/30 px-4 py-2 rounded-2xl border border-white/15">
+                <span id="ucDiscussTimer" class="font-black text-xl text-yellow-300">${u.discussTime}s</span>
+                <button id="ucToggleDiscussBtn" class="px-3 py-1 rounded-xl bg-blue-500 hover:bg-blue-400 text-xs font-black">
+                  ${u.discussRunning ? '暫停' : '開始發言計時'}
+                </button>
+              </div>
+            </div>
+            <p class="text-sm text-purple-200">每人輪流講一句形容自己詞語（唔准重複或講出詞語字眼），討論後點選得票最高嘅嫌疑人將佢淘汰！</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              ${u.assignments.map(a => {
+                const roleLabel = a.role === 'spy' ? '🕵️ 卧底' : (a.role === 'blank' ? '⬜ 白板' : '😊 平民');
+                return `
+                  <div class="p-4 rounded-2xl border text-center space-y-2 ${a.eliminated ? 'bg-black/40 border-white/10 opacity-65' : 'bg-white/10 border-white/20'}">
+                    <div class="text-3xl">${a.avatar}</div>
+                    <div class="font-black text-base">${a.name}</div>
+                    ${a.eliminated
+                      ? `<div class="inline-block px-2.5 py-1 rounded-full bg-rose-500/30 text-rose-200 text-xs font-black">已淘汰：${roleLabel}</div>`
+                      : `<button data-uc-vote="${a.playerId}" class="kahoot-btn w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 border-b-4 border-rose-800 text-xs font-black">🗳️ 投票淘汰</button>`
+                    }
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        document.getElementById('ucToggleDiscussBtn').onclick = () => {
+          if (u.discussRunning) {
+            clearActiveTimer();
+            u.discussRunning = false;
+            renderUndercoverGame();
+          } else {
+            u.discussRunning = true;
+            if (u.discussTime <= 0) u.discussTime = 60;
+            renderUndercoverGame();
+            clearActiveTimer();
+            state.activeTimer = setInterval(() => {
+              u.discussTime--;
+              const el = document.getElementById('ucDiscussTimer');
+              if (el) el.textContent = u.discussTime + 's';
+              if (u.discussTime <= 0) {
+                clearActiveTimer();
+                u.discussRunning = false;
+                SoundFX.timeUp();
+                showToast('討論時間到！請即時投票！', 'warn');
+                renderUndercoverGame();
+              }
+            }, 1000);
+          }
+        };
+        mount.querySelectorAll('[data-uc-vote]').forEach(btn => {
+          btn.onclick = () => eliminateUndercoverPlayer(btn.dataset.ucVote);
+        });
+        return;
+      }
+
+      // Result Phase
+      const civilWon = u.winner === 'civil';
+      mount.innerHTML = `
+        <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-3xl mx-auto space-y-6 text-center">
+          <div class="text-5xl">${civilWon ? '🎉' : '🕵️‍♂️'}</div>
+          <h2 class="text-3xl font-black text-yellow-300">${civilWon ? '平民大獲全勝！' : '卧底陣營逆襲勝出！'}</h2>
+          <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+            <div class="bg-emerald-600/30 border border-emerald-400/40 rounded-2xl p-4">
+              <div class="text-xs font-bold text-emerald-200">平民詞語</div>
+              <div class="text-2xl font-black mt-1">${u.pair.civil}</div>
+            </div>
+            <div class="bg-rose-600/30 border border-rose-400/40 rounded-2xl p-4">
+              <div class="text-xs font-bold text-rose-200">卧底詞語</div>
+              <div class="text-2xl font-black mt-1">${u.pair.spy}</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap justify-center gap-2">
+            ${u.assignments.map(a => `
+              <span class="px-3 py-1.5 rounded-xl text-xs font-black border ${a.role === 'civil' ? 'bg-emerald-500/25 border-emerald-400/40' : 'bg-rose-500/30 border-rose-400/50'}">
+                ${a.avatar} ${a.name}：${a.role === 'spy' ? '🕵️ 卧底' : (a.role === 'blank' ? '⬜ 白板' : '😊 平民')}
+              </span>
+            `).join('')}
+          </div>
+          <p class="text-xs text-purple-200">勝出陣營嘅玩家所屬組別已各獲加分！</p>
+          <button id="ucRestartBtn" class="kahoot-btn px-8 py-3.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 border-b-4 border-yellow-600 text-purple-950 font-black">
+            🔄 再開新一局
+          </button>
+        </div>
+      `;
+      document.getElementById('ucRestartBtn').onclick = () => { u.phase = 'setup'; renderUndercoverGame(); };
+    }
+
+    function startUndercoverRound() {
+      const u = state.undercover;
+      if (u.selectedPlayerIds.length < 4) {
+        showToast('請至少揀選 4 位玩家！', 'error');
+        return;
+      }
+      const maxSpies = Math.max(1, Math.floor((u.selectedPlayerIds.length - 1) / 2));
+      const actualSpies = Math.min(u.spyCount, maxSpies);
+      const pair = UNDERCOVER_PAIRS[Math.floor(Math.random() * UNDERCOVER_PAIRS.length)];
+      u.pair = pair;
+
+      const selected = state.players.filter(p => u.selectedPlayerIds.includes(p.id));
+      const indices = selected.map((_, i) => i).sort(() => Math.random() - 0.5);
+      const spySet = new Set(indices.slice(0, actualSpies));
+      const blankIdx = (u.includeBlank && selected.length >= 5) ? indices[actualSpies] : -1;
+
+      u.assignments = selected.map((p, idx) => {
+        let role = 'civil';
+        let word = pair.civil;
+        if (spySet.has(idx)) { role = 'spy'; word = pair.spy; }
+        else if (idx === blankIdx) { role = 'blank'; word = ''; }
+        return { playerId: p.id, name: p.name, avatar: p.avatar, teamId: p.teamId, role, word, viewed: false, eliminated: false };
+      });
+      u.phase = 'reveal';
+      u.activeRevealId = null;
+      u.wordVisible = false;
+      SoundFX.click();
+      renderUndercoverGame();
+    }
+
+    function eliminateUndercoverPlayer(playerId) {
+      clearActiveTimer();
+      const u = state.undercover;
+      u.discussRunning = false;
+      const target = u.assignments.find(a => a.playerId === playerId);
+      if (!target || target.eliminated) return;
+      target.eliminated = true;
+
+      const roleText = target.role === 'spy' ? '卧底' : (target.role === 'blank' ? '白板' : '平民');
+      if (target.role !== 'civil') {
+        SoundFX.correct();
+        showToast(`🎯 搵到喇！${target.name} 係「${roleText}」！`, 'success');
+      } else {
+        SoundFX.wrong();
+        showToast(`😱 冤枉好人！${target.name} 係無辜平民！`, 'warn');
+      }
+
+      const aliveSpies = u.assignments.filter(a => !a.eliminated && a.role !== 'civil').length;
+      const aliveCivils = u.assignments.filter(a => !a.eliminated && a.role === 'civil').length;
+
+      if (aliveSpies === 0) {
+        u.winner = 'civil';
+        u.phase = 'result';
+        const winTeamIds = [...new Set(u.assignments.filter(a => a.role === 'civil').map(a => a.teamId))];
+        winTeamIds.forEach(tid => addTeamScore(tid, 200));
+        SoundFX.fanfare();
+        fireConfetti();
+      } else if (aliveSpies >= aliveCivils || (aliveSpies + aliveCivils <= 2)) {
+        u.winner = 'spy';
+        u.phase = 'result';
+        const winTeamIds = [...new Set(u.assignments.filter(a => a.role !== 'civil').map(a => a.teamId))];
+        winTeamIds.forEach(tid => addTeamScore(tid, 300));
+        SoundFX.fanfare();
+        fireConfetti();
+      }
+      renderUndercoverGame();
+    }
+
+    // =========================================================================
+    // GAME 3: 🔍 局部放大鏡 (ZOOMED-IN MYSTERY WITH 6 GENERATED HK ILLUSTRATIONS)
+    // =========================================================================
+    const ZOOM_SCALES = [9.0, 6.0, 3.6, 2.0, 1.0];
+    const ZOOM_POINTS = [500, 350, 200, 100, 0];
+    const ZOOM_LABELS = ['9.0x 地獄微距（500分）', '6.0x 超高倍微距（350分）', '3.6x 近鏡（200分）', '2.0x 中鏡（100分）', '1.0x 原圖揭曉'];
+
+    function renderZoomInGame() {
+      const z = state.zoomin;
+      const item = ZOOMIN_ITEMS[z.index];
+      const scale = z.answered ? 1.0 : ZOOM_SCALES[z.zoomLevel];
+      const currentPts = ZOOM_POINTS[z.zoomLevel];
+      const mount = document.getElementById('gameMount');
+
+      const kahootStyles = [
+        { bg: 'bg-[#E21B3C] hover:bg-rose-500 border-[#a5122b]', shape: '▲' },
+        { bg: 'bg-[#1368CE] hover:bg-blue-500 border-[#0d4a96]', shape: '◆' },
+        { bg: 'bg-[#D89E00] hover:bg-amber-400 border-[#9c7200]', shape: '●' },
+        { bg: 'bg-[#26890C] hover:bg-emerald-500 border-[#1a6108]', shape: '■' }
+      ];
+
+      mount.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Left: Magnifier Viewport -->
+          <div class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-5 space-y-4 shadow-2xl">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-amber-400 text-purple-950 font-black text-xs">
+                題目 ${z.index + 1} / ${ZOOMIN_ITEMS.length}
+              </span>
+              <span class="px-3 py-1 rounded-full bg-black/35 border border-white/15 text-xs font-extrabold text-yellow-300">
+                🔍 ${z.answered ? '已揭曉：' + item.title : ZOOM_LABELS[z.zoomLevel]}
+              </span>
+            </div>
+
+            <div class="zoom-viewport relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-slate-900 border-4 border-white/20 shadow-inner">
+              <img
+                src="${item.img}"
+                alt="局部放大鏡實景謎題"
+                referrerpolicy="no-referrer"
+                onerror="this.onerror=null;this.parentElement.classList.add('flex','items-center','justify-center');this.outerHTML='<div class=\'p-6 text-center text-sm font-bold text-purple-200\'>⚠️ 圖片載入受網絡限制，請按「睇提示」或「下一張圖片」繼續！</div>';"
+                class="w-full h-full object-cover select-none"
+                style="transform: scale(${scale}); transform-origin: ${item.origin};"
+              />
+              ${!z.answered ? `
+                <div class="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/65 backdrop-blur text-xs font-black text-white border border-white/20">
+                  現時答中可得 +${currentPts} 分
+                </div>
+              ` : `
+                <div class="absolute bottom-3 inset-x-3 px-4 py-2.5 rounded-2xl bg-emerald-600/95 text-center font-black text-lg shadow-xl">
+                  🎉 正確答案：${item.title}
+                </div>
+              `}
+            </div>
+
+            ${z.showHint ? `
+              <div class="px-4 py-2.5 rounded-2xl bg-yellow-400/20 border border-yellow-300/40 text-sm font-bold text-yellow-200">
+                💡 提示：${item.hint}
+              </div>
+            ` : ''}
+
+            <div class="flex flex-wrap gap-2">
+              <button id="zZoomOutBtn" ${z.zoomLevel >= 4 || z.answered ? 'disabled' : ''} class="kahoot-btn flex-1 py-2.5 px-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 disabled:opacity-40 border-b-4 border-indigo-700 text-xs sm:text-sm font-black">
+                🔍 放遠少少
+              </button>
+              <button id="zHintBtn" ${z.showHint || z.answered ? 'disabled' : ''} class="kahoot-btn py-2.5 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 border-b-4 border-amber-700 text-purple-950 text-xs sm:text-sm font-black">
+                💡 睇提示
+              </button>
+              <button id="zRevealBtn" ${z.answered ? 'disabled' : ''} class="kahoot-btn py-2.5 px-3.5 rounded-xl bg-white/15 hover:bg-white/25 disabled:opacity-40 text-xs sm:text-sm font-bold">
+                ✨ 揭曉原圖
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Answering Controls -->
+          <div class="lg:col-span-5 glass-card rounded-3xl p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-black text-base">搶答計分區</div>
+              <div class="flex bg-black/30 p-1 rounded-xl text-xs font-bold">
+                <button id="zModeQuiz" class="px-2.5 py-1 rounded-lg ${z.mode === 'quiz' ? 'bg-yellow-400 text-purple-950 font-black' : 'text-purple-200'}">四色選擇</button>
+                <button id="zModeHost" class="px-2.5 py-1 rounded-lg ${z.mode === 'host' ? 'bg-yellow-400 text-purple-950 font-black' : 'text-purple-200'}">口頭搶答</button>
+              </div>
+            </div>
+
+            ${z.mode === 'quiz' ? `
+              <div>
+                <label class="block text-xs font-bold text-purple-200 mb-1.5">選擇今次搶答嘅組別：</label>
+                <div class="flex flex-wrap gap-1.5">
+                  ${state.teams.map(t => `
+                    <button data-z-team="${t.id}" class="px-3 py-1.5 rounded-xl text-xs font-black border transition ${t.id === z.selectedTeamId ? `${t.badge} border-white shadow` : 'bg-white/10 border-white/15 text-white/80'}">
+                      ${t.emoji} ${t.name}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="grid grid-cols-1 gap-2.5">
+                ${item.options.map((opt, idx) => {
+                  const st = kahootStyles[idx];
+                  const isWrong = z.wrongOptions.includes(idx);
+                  const isCorrectReveal = z.answered && idx === item.correctIndex;
+                  return `
+                    <button data-z-opt="${idx}" ${z.answered || isWrong ? 'disabled' : ''} class="kahoot-btn w-full py-3.5 px-4 rounded-2xl border-b-4 text-left font-black text-sm sm:text-base flex items-center justify-between ${st.bg} ${isWrong ? 'opacity-30 line-through' : ''} ${isCorrectReveal ? 'ring-4 ring-yellow-300' : ''}">
+                      <span class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-black/25 flex items-center justify-center text-sm">${st.shape}</span>
+                        <span>${opt}</span>
+                      </span>
+                      ${isCorrectReveal ? '<span>✅</span>' : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            ` : `
+              <p class="text-xs text-purple-200">叫同學即時舉手講出答案！答中嘅組別直接點下方按鈕加 <strong>+${Math.max(100, currentPts)} 分</strong> 並揭曉原圖：</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${state.teams.map(t => `
+                  <button data-z-award="${t.id}" ${z.answered ? 'disabled' : ''} class="kahoot-btn py-3.5 px-3 rounded-2xl bg-gradient-to-br ${t.bg} border border-white/25 disabled:opacity-40 font-black text-sm shadow">
+                    ${t.emoji} ${t.name} 答中！
+                  </button>
+                `).join('')}
+              </div>
+            `}
+
+            <div class="pt-3 border-t border-white/15 flex items-center justify-between gap-2">
+              <button id="zPrevBtn" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold">← 上一題</button>
+              <button id="zNextBtn" class="kahoot-btn px-5 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 border-b-4 border-yellow-600 text-purple-950 text-xs sm:text-sm font-black">
+                下一張圖片 →
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('zZoomOutBtn').onclick = () => {
+        if (z.zoomLevel < 4) { z.zoomLevel++; SoundFX.click(); renderZoomInGame(); }
+      };
+      document.getElementById('zHintBtn').onclick = () => { z.showHint = true; SoundFX.click(); renderZoomInGame(); };
+      document.getElementById('zRevealBtn').onclick = () => { z.answered = true; z.zoomLevel = 4; SoundFX.click(); renderZoomInGame(); };
+      document.getElementById('zModeQuiz').onclick = () => { z.mode = 'quiz'; renderZoomInGame(); };
+      document.getElementById('zModeHost').onclick = () => { z.mode = 'host'; renderZoomInGame(); };
+
+      mount.querySelectorAll('[data-z-team]').forEach(btn => {
+        btn.onclick = () => { z.selectedTeamId = btn.dataset.zTeam; renderZoomInGame(); };
+      });
+      mount.querySelectorAll('[data-z-opt]').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.zOpt);
+          if (idx === item.correctIndex) {
+            z.answered = true;
+            const pts = Math.max(100, currentPts);
+            addTeamScore(z.selectedTeamId, pts, '局部放大鏡');
+            SoundFX.correct();
+            fireConfetti();
+          } else {
+            z.wrongOptions.push(idx);
+            SoundFX.wrong();
+            showToast('差少少！可以放遠少少或者畀另一組試！', 'error');
+          }
+          renderZoomInGame();
+        };
+      });
+      mount.querySelectorAll('[data-z-award]').forEach(btn => {
+        btn.onclick = () => {
+          z.answered = true;
+          const pts = Math.max(100, currentPts);
+          addTeamScore(btn.dataset.zAward, pts, '局部放大鏡');
+          SoundFX.correct();
+          fireConfetti();
+          renderZoomInGame();
+        };
+      });
+      document.getElementById('zPrevBtn').onclick = () => {
+        z.index = (z.index - 1 + ZOOMIN_ITEMS.length) % ZOOMIN_ITEMS.length;
+        z.zoomLevel = 0; z.showHint = false; z.answered = false; z.wrongOptions = [];
+        renderZoomInGame();
+      };
+      document.getElementById('zNextBtn').onclick = () => {
+        z.index = (z.index + 1) % ZOOMIN_ITEMS.length;
+        z.zoomLevel = 0; z.showHint = false; z.answered = false; z.wrongOptions = [];
+        renderZoomInGame();
+      };
+    }
+
+    // =========================================================================
+    // GAME 4: 🧠 常識問答比賽 (GENERAL KNOWLEDGE QUIZ BOWL)
+    // =========================================================================
+    const GK_LEVEL_META = {
+      1: { label: '⭐ 進階題', pts: 150, badge: 'bg-emerald-500/35 border-emerald-300/50 text-emerald-200' },
+      2: { label: '⭐⭐ 高階題', pts: 250, badge: 'bg-amber-500/35 border-amber-300/50 text-amber-200' },
+      3: { label: '⭐⭐⭐ 地獄挑戰', pts: 400, badge: 'bg-rose-500/35 border-rose-300/50 text-rose-200' }
+    };
+
+    function renderGkQuizGame() {
+      const g = state.gkquiz;
+      const mount = document.getElementById('gameMount');
+      const categories = ['ALL', '🇭🇰 香港深度常識', 'GLOBAL', '🔬 科學與科技', '🌍 世界史地', '🎨 文藝與哲學', '🌐 國際與經濟體育'];
+
+      // Setup Screen
+      if (!g.started && !g.finished) {
+        mount.innerHTML = `
+          <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-3xl mx-auto space-y-6">
+            <div class="text-center space-y-1">
+              <div class="text-5xl">🧠</div>
+              <h2 class="text-2xl sm:text-3xl font-black">常識問答比賽（64 題全球＋香港版）</h2>
+              <p class="text-sm text-purple-200">32 題全球高階常識 ＋ 32 題香港深度專場！可自選主題、難度同題數，考驗全班真正實力！</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="bg-black/25 p-4 rounded-2xl border border-white/10 space-y-2">
+                <label class="block text-xs font-bold text-purple-200">題目範疇</label>
+                <select id="gkCatSelect" class="w-full px-3 py-2.5 rounded-xl bg-white text-slate-900 font-black text-sm">
+                  ${categories.map(cat => {
+                    const label = cat === 'ALL' ? '🌟 全球＋香港終極混合（全 64 題）'
+                      : cat === '🇭🇰 香港深度常識' ? '🇭🇰 香港深度常識專場（32 題）'
+                      : cat === 'GLOBAL' ? '🌍 全球綜合常識專場（32 題）'
+                      : cat + '（8 題）';
+                    return `<option value="${cat}" ${cat === g.category ? 'selected' : ''}>${label}</option>`;
+                  }).join('')}
+                </select>
+              </div>
+              <div class="bg-black/25 p-4 rounded-2xl border border-white/10 space-y-2">
+                <label class="block text-xs font-bold text-purple-200">比賽賽制</label>
+                <select id="gkModeSelect" class="w-full px-3 py-2.5 rounded-xl bg-white text-slate-900 font-black text-sm">
+                  <option value="compulsory" ${g.mode === 'compulsory' ? 'selected' : ''}>🎯 必答題（輪流作答，答錯唔扣分）</option>
+                  <option value="buzz" ${g.mode === 'buzz' ? 'selected' : ''}>🔔 搶答題（舉手搶答，可設答錯扣分）</option>
+                </select>
+              </div>
+              <div class="bg-black/25 p-4 rounded-2xl border border-white/10 space-y-2">
+                <label class="block text-xs font-bold text-purple-200">難度等級</label>
+                <select id="gkDiffSelect" class="w-full px-3 py-2.5 rounded-xl bg-white text-slate-900 font-black text-sm">
+                  <option value="ALL" ${g.difficulty === 'ALL' ? 'selected' : ''}>🔥 循序漸進（進階 → 高階 → 地獄）</option>
+                  <option value="HARD" ${g.difficulty === 'HARD' ? 'selected' : ''}>⚡ 高階以上（只抽 ⭐⭐ / ⭐⭐⭐）</option>
+                  <option value="EXTREME" ${g.difficulty === 'EXTREME' ? 'selected' : ''}>💀 地獄挑戰專場（全 ⭐⭐⭐ 題）</option>
+                </select>
+              </div>
+              <div class="bg-black/25 p-4 rounded-2xl border border-white/10 space-y-2">
+                <label class="block text-xs font-bold text-purple-200">今場題數上限</label>
+                <select id="gkCountSelect" class="w-full px-3 py-2.5 rounded-xl bg-white text-slate-900 font-black text-sm">
+                  <option value="8" ${g.count === 8 ? 'selected' : ''}>8 題（快閃熱身賽）</option>
+                  <option value="16" ${g.count === 16 ? 'selected' : ''}>16 題（標準校際賽）</option>
+                  <option value="32" ${g.count === 32 ? 'selected' : ''}>32 題（專場全題挑戰）</option>
+                  <option value="64" ${g.count === 64 ? 'selected' : ''}>64 題（終極馬拉松）</option>
+                </select>
+              </div>
+            </div>
+
+            ${g.mode === 'buzz' ? `
+              <label class="bg-rose-950/40 p-4 rounded-2xl border border-rose-400/30 flex items-center justify-between cursor-pointer">
+                <div>
+                  <div class="font-black text-sm text-rose-200">啟用「搶答答錯倒扣 50 分」規則</div>
+                  <div class="text-xs text-purple-200">經典校際問答比賽玩法，避免亂撞答案！</div>
+                </div>
+                <input id="gkPenaltyToggle" type="checkbox" ${g.penalty ? 'checked' : ''} class="w-5 h-5 accent-yellow-400" />
+              </label>
+            ` : ''}
+
+            <div class="grid grid-cols-3 gap-2.5 text-center text-xs font-bold">
+              <div class="p-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/30">⭐ 進階題<div class="text-yellow-300 font-black text-base mt-0.5">+150 分</div></div>
+              <div class="p-3 rounded-2xl bg-amber-500/20 border border-amber-400/30">⭐⭐ 高階題<div class="text-yellow-300 font-black text-base mt-0.5">+250 分</div></div>
+              <div class="p-3 rounded-2xl bg-rose-500/20 border border-rose-400/30">⭐⭐⭐ 地獄挑戰<div class="text-yellow-300 font-black text-base mt-0.5">+400 分</div></div>
+            </div>
+
+            <button id="gkStartBtn" class="kahoot-btn w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-b-4 border-emerald-700 text-white font-black text-xl shadow-xl">
+              🔔 正式開始常識問答比賽！
+            </button>
+          </div>
+        `;
+        document.getElementById('gkCatSelect').onchange = e => { g.category = e.target.value; };
+        document.getElementById('gkModeSelect').onchange = e => { g.mode = e.target.value; renderGkQuizGame(); };
+        document.getElementById('gkDiffSelect').onchange = e => { g.difficulty = e.target.value; };
+        document.getElementById('gkCountSelect').onchange = e => { g.count = Number(e.target.value); };
+        const penEl = document.getElementById('gkPenaltyToggle');
+        if (penEl) penEl.onchange = e => { g.penalty = e.target.checked; };
+        document.getElementById('gkStartBtn').onclick = startGkQuizMatch;
+        return;
+      }
+
+      // Finished Screen
+      if (g.finished) {
+        mount.innerHTML = `
+          <div class="glass-card rounded-3xl p-8 max-w-2xl mx-auto text-center space-y-5">
+            <div class="text-6xl">🏅</div>
+            <h2 class="text-3xl font-black text-yellow-300">常識問答比賽圓滿結束！</h2>
+            <p class="text-sm text-purple-200">
+              全場共答中 <strong class="text-white">${g.correctCount} / ${g.deck.length} 題</strong>，累積送出 <strong class="text-yellow-300">${g.sessionPoints} 分</strong>！
+            </p>
+            <div class="flex flex-wrap justify-center gap-3">
+              <button id="gkRestartBtn" class="kahoot-btn px-6 py-3 rounded-2xl bg-yellow-400 hover:bg-yellow-300 border-b-4 border-yellow-600 text-purple-950 font-black">再賽一場</button>
+              <button id="gkToBoardBtn" class="kahoot-btn px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-b-4 border-emerald-700 font-black">睇全場頒獎台 🏆</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('gkRestartBtn').onclick = () => {
+          g.started = false; g.finished = false;
+          renderGkQuizGame();
+        };
+        document.getElementById('gkToBoardBtn').onclick = () => switchView('leaderboard');
+        return;
+      }
+
+      // Active Question Stage
+      const q = g.deck[g.index];
+      const lv = GK_LEVEL_META[q.level] || GK_LEVEL_META[1];
+      const pct = Math.max(0, Math.round((g.timeLeft / 15) * 100));
+      const optionLabels = ['A', 'B', 'C', 'D'];
+      const optionColors = [
+        'bg-[#E21B3C] hover:bg-rose-500 border-[#a5122b]',
+        'bg-[#1368CE] hover:bg-blue-500 border-[#0d4a96]',
+        'bg-[#D89E00] hover:bg-amber-400 border-[#9c7200]',
+        'bg-[#26890C] hover:bg-emerald-500 border-[#1a6108]'
+      ];
+
+      mount.innerHTML = `
+        <div class="glass-card rounded-3xl p-5 sm:p-8 max-w-4xl mx-auto space-y-5 shadow-2xl">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-black">
+                第 ${g.index + 1} / ${g.deck.length} 題
+              </span>
+              <span class="px-3 py-1 rounded-full bg-teal-500/35 border border-teal-300/40 text-xs font-black">${q.cat}</span>
+              <span class="px-3 py-1 rounded-full border text-xs font-black ${lv.badge}">${lv.label} (+${lv.pts}分)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-black/30 text-purple-200">
+                ${g.mode === 'buzz' ? (g.penalty ? '🔔 搶答 (-50扣分)' : '🔔 搶答模式') : '🎯 必答題'}
+              </span>
+              <span id="gkTimerText" class="text-2xl sm:text-3xl font-black ${g.timeLeft <= 5 ? 'text-rose-400 animate-pulse' : 'text-yellow-300'}">${g.timeLeft}s</span>
+            </div>
+          </div>
+
+          <div class="w-full h-2.5 rounded-full bg-black/35 overflow-hidden">
+            <div id="gkBar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-400 to-rose-500 transition-all duration-300" style="width:${pct}%"></div>
+          </div>
+
+          <!-- Team Selector -->
+          <div class="flex flex-wrap items-center gap-2 bg-black/25 px-3.5 py-2.5 rounded-2xl border border-white/10">
+            <span class="text-xs font-bold text-purple-200">${g.mode === 'buzz' ? '邊隊搶到答題權？' : '今題必答組別：'}</span>
+            ${state.teams.map(t => `
+              <button data-gk-team="${t.id}" class="px-3 py-1 rounded-xl text-xs font-black border transition ${t.id === g.teamId ? `${t.badge} border-white shadow` : 'bg-white/10 border-white/15 text-white/75'}">
+                ${t.emoji} ${t.name}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Question Card -->
+          <div class="rounded-3xl bg-white text-purple-950 p-6 sm:p-8 text-center shadow-xl">
+            <h2 class="text-xl sm:text-2xl md:text-3xl font-black leading-snug">${q.q}</h2>
+          </div>
+
+          <!-- 4 Options -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${q.options.map((opt, idx) => {
+              let extra = '';
+              if (g.answered) {
+                if (idx === q.correct) extra = 'ring-4 ring-yellow-300 scale-[1.01]';
+                else if (idx === g.selectedOption) extra = 'opacity-50 ring-2 ring-white/50';
+                else extra = 'opacity-30';
+              }
+              return `
+                <button data-gk-opt="${idx}" ${g.answered ? 'disabled' : ''} class="kahoot-btn py-4 sm:py-5 px-4 rounded-2xl border-b-4 text-left font-black text-base sm:text-lg flex items-center justify-between ${optionColors[idx]} ${extra}">
+                  <span class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-black/25 flex items-center justify-center text-base font-black shrink-0">${optionLabels[idx]}</span>
+                    <span>${opt}</span>
+                  </span>
+                  ${g.answered && idx === q.correct ? '<span class="text-xl">✅</span>' : ''}
+                  ${g.answered && idx === g.selectedOption && idx !== q.correct ? '<span class="text-xl">❌</span>' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${g.answered ? `
+            <div class="rounded-2xl bg-purple-950/75 border border-emerald-300/40 p-4 flex flex-wrap items-center justify-between gap-3 pop-in">
+              <div class="text-sm font-bold text-purple-100">📚 常識解析：${q.explain}</div>
+              <button id="gkNextBtn" class="kahoot-btn px-5 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 border-b-4 border-yellow-600 text-purple-950 font-black text-sm shrink-0">
+                ${g.index + 1 >= g.deck.length ? '睇比賽總結 🏅' : '下一題 →'}
+              </button>
+            </div>
+          ` : `
+            <div class="flex justify-end">
+              <button id="gkBackSetupBtn" class="text-xs font-bold text-purple-200 hover:text-white underline">更改範疇或賽制</button>
+            </div>
+          `}
+        </div>
+      `;
+
+      mount.querySelectorAll('[data-gk-team]').forEach(btn => {
+        btn.onclick = () => { g.teamId = btn.dataset.gkTeam; renderGkQuizGame(); };
+      });
+      mount.querySelectorAll('[data-gk-opt]').forEach(btn => {
+        btn.onclick = () => answerGkQuiz(Number(btn.dataset.gkOpt));
+      });
+      const backBtn = document.getElementById('gkBackSetupBtn');
+      if (backBtn) {
+        backBtn.onclick = () => {
+          clearActiveTimer();
+          g.running = false; g.started = false;
+          renderGkQuizGame();
+        };
+      }
+      const nextBtn = document.getElementById('gkNextBtn');
+      if (nextBtn) {
+        nextBtn.onclick = () => {
+          if (g.index + 1 >= g.deck.length) {
+            g.finished = true;
+            g.started = false;
+            SoundFX.fanfare();
+            fireConfetti();
+            renderGkQuizGame();
+          } else {
+            g.index++;
+            g.timeLeft = 15;
+            g.answered = false;
+            g.selectedOption = null;
+            g.running = false;
+            if (g.mode === 'compulsory') {
+              const ci = state.teams.findIndex(t => t.id === g.teamId);
+              g.teamId = state.teams[(ci + 1) % state.teams.length].id;
+            }
+            renderGkQuizGame();
+          }
+        };
+      }
+
+      if (!g.running && !g.answered) {
+        startGkQuizTimer();
+      }
+    }
+
+    function startGkQuizMatch() {
+      const g = state.gkquiz;
+      let filtered = g.category === 'ALL'
+        ? [...GK_QUIZ_BANK]
+        : g.category === 'GLOBAL'
+          ? GK_QUIZ_BANK.filter(q => q.cat !== '🇭🇰 香港深度常識')
+          : GK_QUIZ_BANK.filter(q => q.cat === g.category);
+      if (g.difficulty === 'HARD') filtered = filtered.filter(q => q.level >= 2);
+      else if (g.difficulty === 'EXTREME') filtered = filtered.filter(q => q.level === 3);
+      // Shuffle and slice to selected count, then order by rising difficulty
+      const picked = filtered.sort(() => Math.random() - 0.5).slice(0, g.count);
+      g.deck = picked.sort((a, b) => a.level - b.level);
+      g.index = 0;
+      g.timeLeft = 15;
+      g.answered = false;
+      g.selectedOption = null;
+      g.finished = false;
+      g.started = true;
+      g.running = false;
+      g.correctCount = 0;
+      g.sessionPoints = 0;
+      SoundFX.click();
+      renderGkQuizGame();
+    }
+
+    function startGkQuizTimer() {
+      const g = state.gkquiz;
+      clearActiveTimer();
+      g.running = true;
+      state.activeTimer = setInterval(() => {
+        g.timeLeft--;
+        const tEl = document.getElementById('gkTimerText');
+        const bEl = document.getElementById('gkBar');
+        if (tEl) tEl.textContent = g.timeLeft + 's';
+        if (bEl) bEl.style.width = Math.max(0, Math.round((g.timeLeft / 15) * 100)) + '%';
+        if (g.timeLeft <= 5 && g.timeLeft > 0) SoundFX.tick();
+        if (g.timeLeft <= 0) {
+          clearActiveTimer();
+          g.running = false;
+          g.answered = true;
+          SoundFX.timeUp();
+          renderGkQuizGame();
+        }
+      }, 1000);
+    }
+
+    function answerGkQuiz(optIdx) {
+      const g = state.gkquiz;
+      if (g.answered) return;
+      clearActiveTimer();
+      g.running = false;
+      g.answered = true;
+      g.selectedOption = optIdx;
+      const q = g.deck[g.index];
+      const lv = GK_LEVEL_META[q.level] || GK_LEVEL_META[1];
+
+      if (optIdx === q.correct) {
+        g.correctCount++;
+        g.sessionPoints += lv.pts;
+        addTeamScore(g.teamId, lv.pts, `常識問答 ${lv.label}`);
+        SoundFX.correct();
+        fireConfetti();
+      } else {
+        SoundFX.wrong();
+        if (g.mode === 'buzz' && g.penalty) {
+          addTeamScore(g.teamId, -50, '搶答答錯倒扣');
+        } else {
+          showToast('答錯咗！睇下下面嘅常識解析～', 'error');
+        }
+      }
+      renderGkQuizGame();
+    }
+
+    // =========================================================================
+    // GAME 5: ⚡ 極速搶答王 (KAHOOT 4-COLOR HK TRIVIA)
+    // =========================================================================
+    function renderTriviaGame() {
+      const tr = state.trivia;
+      const mount = document.getElementById('gameMount');
+
+      if (tr.finished) {
+        mount.innerHTML = `
+          <div class="glass-card rounded-3xl p-8 max-w-2xl mx-auto text-center space-y-5">
+            <div class="text-6xl">🏆</div>
+            <h2 class="text-3xl font-black text-yellow-300">極速搶答王 12 題完成！</h2>
+            <p class="text-sm text-purple-200">今輪總共送出 <strong class="text-white">${tr.sessionPoints} 分</strong> 畀各組別！</p>
+            <div class="flex flex-wrap justify-center gap-3">
+              <button id="trRestartBtn" class="kahoot-btn px-6 py-3 rounded-2xl bg-yellow-400 hover:bg-yellow-300 border-b-4 border-yellow-600 text-purple-950 font-black">再玩一次</button>
+              <button id="trToBoardBtn" class="kahoot-btn px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-b-4 border-emerald-700 font-black">睇全場頒獎台 🏆</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('trRestartBtn').onclick = () => {
+          tr.index = 0; tr.finished = false; tr.answered = false; tr.selectedOption = null; tr.streak = 0; tr.sessionPoints = 0;
+          startTriviaQuestion();
+        };
+        document.getElementById('trToBoardBtn').onclick = () => switchView('leaderboard');
+        return;
+      }
+
+      const q = TRIVIA_QUESTIONS[tr.index];
+      const kahootBtns = [
+        { bg: 'bg-[#E21B3C] hover:bg-rose-500 border-[#a5122b]', shape: '▲' },
+        { bg: 'bg-[#1368CE] hover:bg-blue-500 border-[#0d4a96]', shape: '◆' },
+        { bg: 'bg-[#D89E00] hover:bg-amber-400 border-[#9c7200]', shape: '●' },
+        { bg: 'bg-[#26890C] hover:bg-emerald-500 border-[#1a6108]', shape: '■' }
+      ];
+      const pct = Math.max(0, Math.round((tr.timeLeft / 20) * 100));
+
+      mount.innerHTML = `
+        <div class="glass-card rounded-3xl p-5 sm:p-8 max-w-4xl mx-auto space-y-5 shadow-2xl">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-fuchsia-500/40 border border-fuchsia-300/40 text-xs font-black">
+              第 ${tr.index + 1} / ${TRIVIA_QUESTIONS.length} 題
+            </span>
+            <div class="flex items-center gap-2">
+              ${tr.streak >= 2 ? `<span class="px-2.5 py-1 rounded-full bg-orange-500 text-xs font-black animate-bounce">🔥 ${tr.streak} 連勝加成</span>` : ''}
+              <span id="trTimerText" class="text-2xl sm:text-3xl font-black ${tr.timeLeft <= 5 ? 'text-rose-400 animate-pulse' : 'text-yellow-300'}">${tr.timeLeft}s</span>
+            </div>
+          </div>
+
+          <div class="w-full h-2.5 rounded-full bg-black/35 overflow-hidden">
+            <div id="trBar" class="h-full bg-gradient-to-r from-cyan-400 via-yellow-400 to-rose-500 transition-all duration-300" style="width:${pct}%"></div>
+          </div>
+
+          <!-- Active Answering Team Selector -->
+          <div class="flex flex-wrap items-center gap-2 bg-black/25 px-3.5 py-2.5 rounded-2xl border border-white/10">
+            <span class="text-xs font-bold text-purple-200">今題作答／搶答組別：</span>
+            ${state.teams.map(t => `
+              <button data-tr-team="${t.id}" class="px-3 py-1 rounded-xl text-xs font-black border transition ${t.id === tr.teamId ? `${t.badge} border-white shadow` : 'bg-white/10 border-white/15 text-white/75'}">
+                ${t.emoji} ${t.name}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Question Card -->
+          <div class="rounded-3xl bg-white text-purple-950 p-6 sm:p-8 text-center shadow-xl">
+            <h2 class="text-xl sm:text-2xl md:text-3xl font-black leading-snug">${q.q}</h2>
+          </div>
+
+          <!-- 4 Kahoot Colored Shape Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${q.options.map((opt, idx) => {
+              const st = kahootBtns[idx];
+              let extra = '';
+              if (tr.answered) {
+                if (idx === q.correct) extra = 'ring-4 ring-yellow-300 scale-[1.01]';
+                else if (idx === tr.selectedOption) extra = 'opacity-50 ring-2 ring-white/50';
+                else extra = 'opacity-30';
+              }
+              return `
+                <button data-tr-opt="${idx}" ${tr.answered ? 'disabled' : ''} class="kahoot-btn py-4 sm:py-5 px-4 rounded-2xl border-b-4 text-left font-black text-base sm:text-lg flex items-center justify-between ${st.bg} ${extra}">
+                  <span class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-black/25 flex items-center justify-center text-lg shrink-0">${st.shape}</span>
+                    <span>${opt}</span>
+                  </span>
+                  ${tr.answered && idx === q.correct ? '<span class="text-xl">✅</span>' : ''}
+                  ${tr.answered && idx === tr.selectedOption && idx !== q.correct ? '<span class="text-xl">❌</span>' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${tr.answered ? `
+            <div class="rounded-2xl bg-purple-950/75 border border-yellow-300/40 p-4 flex flex-wrap items-center justify-between gap-3 pop-in">
+              <div class="text-sm font-bold text-purple-100">💡 ${q.explain}</div>
+              <button id="trNextBtn" class="kahoot-btn px-5 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 border-b-4 border-yellow-600 text-purple-950 font-black text-sm shrink-0">
+                ${tr.index + 1 >= TRIVIA_QUESTIONS.length ? '睇總結 🏆' : '下一題 →'}
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      mount.querySelectorAll('[data-tr-team]').forEach(btn => {
+        btn.onclick = () => { tr.teamId = btn.dataset.trTeam; renderTriviaGame(); };
+      });
+      mount.querySelectorAll('[data-tr-opt]').forEach(btn => {
+        btn.onclick = () => answerTrivia(Number(btn.dataset.trOpt));
+      });
+      const nextBtn = document.getElementById('trNextBtn');
+      if (nextBtn) {
+        nextBtn.onclick = () => {
+          if (tr.index + 1 >= TRIVIA_QUESTIONS.length) {
+            tr.finished = true;
+            SoundFX.fanfare();
+            fireConfetti();
+            renderTriviaGame();
+          } else {
+            tr.index++;
+            // Auto-rotate to next team for fairness
+            const ci = state.teams.findIndex(t => t.id === tr.teamId);
+            tr.teamId = state.teams[(ci + 1) % state.teams.length].id;
+            startTriviaQuestion();
+          }
+        };
+      }
+
+      if (!tr.running && !tr.answered) {
+        startTriviaTimer();
+      }
+    }
+
+    function startTriviaQuestion() {
+      const tr = state.trivia;
+      tr.timeLeft = 20;
+      tr.answered = false;
+      tr.selectedOption = null;
+      tr.running = false;
+      renderTriviaGame();
+    }
+
+    function startTriviaTimer() {
+      const tr = state.trivia;
+      clearActiveTimer();
+      tr.running = true;
+      state.activeTimer = setInterval(() => {
+        tr.timeLeft--;
+        const tEl = document.getElementById('trTimerText');
+        const bEl = document.getElementById('trBar');
+        if (tEl) tEl.textContent = tr.timeLeft + 's';
+        if (bEl) bEl.style.width = Math.max(0, Math.round((tr.timeLeft / 20) * 100)) + '%';
+        if (tr.timeLeft <= 5 && tr.timeLeft > 0) SoundFX.tick();
+        if (tr.timeLeft <= 0) {
+          clearActiveTimer();
+          tr.running = false;
+          tr.answered = true;
+          tr.streak = 0;
+          SoundFX.timeUp();
+          renderTriviaGame();
+        }
+      }, 1000);
+    }
+
+    function answerTrivia(optIdx) {
+      const tr = state.trivia;
+      if (tr.answered) return;
+      clearActiveTimer();
+      tr.running = false;
+      tr.answered = true;
+      tr.selectedOption = optIdx;
+      const q = TRIVIA_QUESTIONS[tr.index];
+      if (optIdx === q.correct) {
+        tr.streak++;
+        const speedBonus = tr.timeLeft * 5;
+        const streakBonus = tr.streak >= 2 ? 50 : 0;
+        const pts = 100 + speedBonus + streakBonus;
+        tr.sessionPoints += pts;
+        addTeamScore(tr.teamId, pts, '極速搶答王');
+        SoundFX.correct();
+        fireConfetti();
+      } else {
+        tr.streak = 0;
+        SoundFX.wrong();
+        showToast('答錯咗！睇下下面嘅冷知識解析～', 'error');
+      }
+      renderTriviaGame();
+    }
+
+    // =========================================================================
+    // 8. LEADERBOARD & KAHOOT PODIUM
+    // =========================================================================
+    function renderLeaderboard() {
+      const sorted = [...state.teams].sort((a, b) => b.score - a.score);
+      const podiumOrder = [sorted[1], sorted[0], sorted[2]].filter(Boolean);
+      const heights = { 0: 'h-36 sm:h-44', 1: 'h-28 sm:h-32', 2: 'h-20 sm:h-24' };
+      const medals = { 0: '🥇 冠軍', 1: '🥈 亞軍', 2: '🥉 季軍' };
+
+      const podiumEl = document.getElementById('podiumContainer');
+      podiumEl.innerHTML = `
+        <div class="text-center mb-6">
+          <span class="px-3 py-1 rounded-full bg-yellow-400/20 text-yellow-300 text-xs font-black border border-yellow-300/30">KAHOOT 頒獎台</span>
+        </div>
+        <div class="flex items-end justify-center gap-3 sm:gap-6 max-w-2xl mx-auto">
+          ${podiumOrder.map(team => {
+            const rank = sorted.indexOf(team);
+            const members = state.players.filter(p => p.teamId === team.id).map(p => p.name).join('、') || '暫無組員';
+            return `
+              <div class="flex-1 flex flex-col items-center text-center">
+                <div class="text-3xl sm:text-4xl mb-1 ${rank === 0 ? 'float-slow' : ''}">${team.emoji}</div>
+                <div class="font-black text-sm sm:text-base truncate max-w-full">${team.name}</div>
+                <div class="text-lg sm:text-2xl font-black text-yellow-300 mb-2">${team.score} 分</div>
+                <div class="w-full ${heights[rank] || 'h-20'} rounded-t-2xl bg-gradient-to-b ${team.bg} border-t-4 border-white/40 shadow-xl flex flex-col items-center justify-start pt-3 px-2">
+                  <span class="text-xs sm:text-sm font-black bg-black/25 px-2.5 py-0.5 rounded-full">${medals[rank] || `#${rank + 1}`}</span>
+                  <span class="text-[10px] text-white/85 mt-2 line-clamp-2">${members}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const maxScore = Math.max(100, ...sorted.map(t => t.score));
+      const listEl = document.getElementById('leaderboardList');
+      listEl.innerHTML = sorted.map((team, idx) => {
+        const pct = Math.round((team.score / maxScore) * 100);
+        const members = state.players.filter(p => p.teamId === team.id);
+        return `
+          <div class="rounded-2xl bg-black/25 border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+              <div class="w-9 h-9 rounded-xl ${team.badge} flex items-center justify-center font-black text-base shrink-0">#${idx + 1}</div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-black text-base truncate">${team.emoji} ${team.name}</span>
+                  <span class="text-xs text-purple-200">(${members.length} 人)</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-white/10 mt-1.5 overflow-hidden">
+                  <div class="h-full ${team.badge} transition-all duration-500" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+              <span class="text-xl font-black text-yellow-300 w-20 text-right">${team.score} 分</span>
+              <button data-score-adj="${team.id}:-50" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-rose-500/80 text-xs font-black">-50</button>
+              <button data-score-adj="${team.id}:50" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-black">+50</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. MODALS & GLOBAL EVENT LISTENERS
+    // =========================================================================
+    function openJoinModal(prefillPin = '') {
+      const modal = document.getElementById('joinModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('joinPinInput').value = prefillPin || state.roomPin;
+      document.getElementById('joinNameInput').value = '';
+      document.getElementById('joinErrorMsg').classList.add('hidden');
+
+      // Render avatar picker
+      const ap = document.getElementById('avatarPicker');
+      ap.innerHTML = AVATARS.map(av => `
+        <button type="button" data-pick-avatar="${av}" class="h-10 rounded-xl text-xl flex items-center justify-center border transition ${av === state.selectedAvatar ? 'bg-yellow-400 border-yellow-200 scale-105' : 'bg-white/10 border-white/15 hover:bg-white/20'}">${av}</button>
+      `).join('');
+
+      // Render team options
+      const ts = document.getElementById('joinTeamSelect');
+      ts.innerHTML = `<option value="auto" class="text-slate-900">🎲 自動平均分配組別</option>` +
+        state.teams.map(t => `<option value="${t.id}" class="text-slate-900">${t.emoji} ${t.name}</option>`).join('');
+    }
+
+    function closeJoinModal() {
+      const modal = document.getElementById('joinModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setupGlobalEvents() {
+      // Navigation tabs (iPad/Desktop + iOS Bottom Tab Bar)
+      document.querySelectorAll('.nav-tab, .mobile-nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => { SoundFX.click(); switchView(btn.dataset.nav); });
+      });
+      document.getElementById('mobileTabJoinBtn').addEventListener('click', () => { SoundFX.click(); openJoinModal(); });
+      document.getElementById('brandHomeBtn').addEventListener('click', () => switchView('lobby'));
+      document.getElementById('goToGamesBtn').addEventListener('click', () => { SoundFX.click(); switchView('games'); });
+      document.getElementById('viewAllGamesLink').addEventListener('click', () => { SoundFX.click(); switchView('games'); });
+      document.getElementById('backToGamesHubBtn').addEventListener('click', () => { SoundFX.click(); renderGamesHub(); });
+
+      // Sound toggle
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        const isMuted = SoundFX.toggleMute();
+        const icon = document.getElementById('soundIcon');
+        icon.setAttribute('data-lucide', isMuted ? 'volume-x' : 'volume-2');
+        refreshIcons();
+        showToast(isMuted ? '🔇 音效已靜音' : '🔊 音效已開啟', 'info');
+      });
+
+      // PIN copy & regenerate
+      document.getElementById('headerPinBtn').addEventListener('click', () => copyTextFallback(state.roomPin));
+      document.getElementById('copyJoinLinkBtn').addEventListener('click', () => copyTextFallback(getJoinUrl()));
+      document.getElementById('regenPinBtn').addEventListener('click', () => {
+        state.roomPin = String(Math.floor(100000 + Math.random() * 900000));
+        document.getElementById('headerPinText').textContent = formatPin(state.roomPin);
+        document.getElementById('lobbyPinDisplay').textContent = formatPin(state.roomPin);
+        renderQRCode();
+        SoundFX.click();
+        showToast('已更新房間號碼：' + formatPin(state.roomPin), 'info');
+      });
+
+      // Team count & shuffle
+      document.getElementById('teamCountSelect').addEventListener('change', e => syncTeamCount(Number(e.target.value)));
+      document.getElementById('shuffleTeamsBtn').addEventListener('click', shuffleTeamsBalanced);
+
+      // Add 4 Demo HK Students
+      document.getElementById('addDemoPlayersBtn').addEventListener('click', () => {
+        const existing = new Set(state.players.map(p => p.name));
+        const pool = DEMO_HK_NAMES.filter(n => !existing.has(n));
+        for (let i = 0; i < 4; i++) {
+          const name = pool[i] || `同學${state.players.length + 1}`;
+          addPlayerInternal(name, AVATARS[(state.players.length + i) % AVATARS.length], 'auto', false);
+        }
+      });
+
+      // Delegated clicks for Teams, Games Launch, Leaderboard Adjustments
+      document.addEventListener('click', (e) => {
+        const launchBtn = e.target.closest('[data-launch-game]');
+        if (launchBtn) {
+          SoundFX.click();
+          openGame(launchBtn.dataset.launchGame);
+          return;
+        }
+        const cycleBtn = e.target.closest('[data-cycle-player]');
+        if (cycleBtn) {
+          cyclePlayerTeam(cycleBtn.dataset.cyclePlayer);
+          return;
+        }
+        const remBtn = e.target.closest('[data-remove-player]');
+        if (remBtn) {
+          removePlayer(remBtn.dataset.removePlayer);
+          return;
+        }
+        const editTeamBtn = e.target.closest('[data-edit-team]');
+        if (editTeamBtn) {
+          const t = state.teams.find(x => x.id === editTeamBtn.dataset.editTeam);
+          if (!t) return;
+          state.editingTeamId = t.id;
+          document.getElementById('editTeamNameInput').value = t.name;
+          const m = document.getElementById('editTeamModal');
+          m.classList.remove('hidden'); m.classList.add('flex');
+          return;
+        }
+        const avBtn = e.target.closest('[data-pick-avatar]');
+        if (avBtn) {
+          state.selectedAvatar = avBtn.dataset.pickAvatar;
+          document.querySelectorAll('[data-pick-avatar]').forEach(b => {
+            const on = b.dataset.pickAvatar === state.selectedAvatar;
+            b.className = `h-10 rounded-xl text-xl flex items-center justify-center border transition ${on ? 'bg-yellow-400 border-yellow-200 scale-105' : 'bg-white/10 border-white/15 hover:bg-white/20'}`;
+          });
+          return;
+        }
+        const adjBtn = e.target.closest('[data-score-adj]');
+        if (adjBtn) {
+          const [tid, deltaStr] = adjBtn.dataset.scoreAdj.split(':');
+          addTeamScore(tid, Number(deltaStr));
+          SoundFX.click();
+          return;
+        }
+      });
+
+      // Join Modal
+      document.getElementById('openJoinModalBtn').addEventListener('click', () => openJoinModal());
+      document.getElementById('lobbyOpenJoinBtn').addEventListener('click', () => openJoinModal());
+      document.getElementById('closeJoinModalBtn').addEventListener('click', closeJoinModal);
+      document.getElementById('joinForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pinClean = document.getElementById('joinPinInput').value.replace(/\s+/g, '');
+        const name = document.getElementById('joinNameInput').value.trim();
+        const teamChoice = document.getElementById('joinTeamSelect').value;
+        const errEl = document.getElementById('joinErrorMsg');
+        if (pinClean !== state.roomPin) {
+          errEl.textContent = `房間號碼不正確！現時房間 PIN 為 ${formatPin(state.roomPin)}`;
+          errEl.classList.remove('hidden');
+          SoundFX.wrong();
+          return;
+        }
+        if (!name) return;
+        addPlayerInternal(name, state.selectedAvatar, teamChoice, true);
+        closeJoinModal();
+      });
+
+      // Edit Team Name Modal
+      document.getElementById('cancelEditTeamBtn').addEventListener('click', () => {
+        document.getElementById('editTeamModal').classList.add('hidden');
+        document.getElementById('editTeamModal').classList.remove('flex');
+      });
+      document.getElementById('saveEditTeamBtn').addEventListener('click', () => {
+        const val = document.getElementById('editTeamNameInput').value.trim();
+        const t = state.teams.find(x => x.id === state.editingTeamId);
+        if (t && val) {
+          t.name = val;
+          renderTeamsGrid();
+          renderMiniScores();
+          showToast(`隊名已更新為「${t.name}」`, 'success');
+        }
+        document.getElementById('editTeamModal').classList.add('hidden');
+        document.getElementById('editTeamModal').classList.remove('flex');
+      });
+
+      // Leaderboard Celebration & Reset
+      document.getElementById('celebratePodiumBtn').addEventListener('click', () => {
+        SoundFX.fanfare();
+        fireConfetti();
+        setTimeout(fireConfetti, 350);
+      });
+      document.getElementById('resetScoresModalBtn').addEventListener('click', () => {
+        const m = document.getElementById('resetModal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        const m = document.getElementById('resetModal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state.teams.forEach(t => t.score = 0);
+        renderLeaderboard();
+        renderMiniScores();
+        const m = document.getElementById('resetModal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+        showToast('所有組別分數已歸零！', 'info');
+      });
+
+      // Keyboard shortcuts for 大電視
+      window.addEventListener('keydown', (e) => {
+        if (state.activeView === 'games' && state.activeGame === 'charades' && state.charades.running) {
+          if (e.code === 'Space' || e.code === 'ArrowRight') {
+            e.preventDefault();
+            charadesAction('correct');
+          } else if (e.key.toLowerCase() === 'p' || e.code === 'ArrowLeft') {
+            e.preventDefault();
+            charadesAction('skip');
+          }
+        }
+      });
+
+
+    }
+
+    // =========================================================================
+    // 10. ADMIN ACCOUNT + CROSS-DEVICE QR SYNC + LOCKED PARTICIPANT MODE
+    // =========================================================================
+    const roleState = {
+      role: 'gate',           // 'gate' | 'admin' | 'participant' | 'admin-preview'
+      adminUser: 'admin',
+      adminPass: '8520',
+      peer: null,
+      hostConns: [],          // Admin's connected participant PeerJS DataConnections
+      clientConn: null,       // Participant's connection to Admin
+      syncReady: false,
+      me: null,               // { id, name, avatar, teamId }
+      remoteSnapshot: null,   // Latest ROOM_STATE from Admin
+      mySubmittedKey: null,   // Tracks question key answered on participant phone
+      mySubmittedChoice: null,
+      qrAvatar: AVATARS[0],
+      ucWordOpen: false
+    };
+
+    try {
+      const savedPass = localStorage.getItem('hk_partyhub_admin_pass');
+      if (savedPass && savedPass.length >= 4) roleState.adminPass = savedPass;
+    } catch (_) {}
+
+    function buildRoomSnapshot() {
+      const snap = {
+        pin: state.roomPin,
+        activeView: state.activeView,
+        activeGame: state.activeGame,
+        teams: state.teams.map(t => ({ id: t.id, name: t.name, emoji: t.emoji, badge: t.badge, bg: t.bg, score: t.score })),
+        players: state.players.map(p => ({ id: p.id, name: p.name, avatar: p.avatar, teamId: p.teamId })),
+        gameData: null
+      };
+
+      if (state.activeView === 'games' && state.activeGame === 'charades') {
+        const c = state.charades;
+        const team = state.teams.find(t => t.id === c.teamId);
+        snap.gameData = {
+          running: c.running, finished: c.finished, timeLeft: c.timeLeft,
+          correctCount: c.correctWords.length,
+          teamName: team ? `${team.emoji} ${team.name}` : ''
+        };
+      } else if (state.activeView === 'games' && state.activeGame === 'undercover') {
+        const u = state.undercover;
+        snap.gameData = {
+          phase: u.phase,
+          cat: u.pair ? u.pair.cat : '',
+          winner: u.winner,
+          civilWord: u.phase === 'result' && u.pair ? u.pair.civil : null,
+          spyWord: u.phase === 'result' && u.pair ? u.pair.spy : null,
+          assignments: u.assignments.map(a => ({
+            playerId: a.playerId, name: a.name, avatar: a.avatar,
+            role: a.role, word: a.word, eliminated: a.eliminated
+          }))
+        };
+      } else if (state.activeView === 'games' && state.activeGame === 'zoomin') {
+        const z = state.zoomin;
+        const item = ZOOMIN_ITEMS[z.index];
+        snap.gameData = {
+          key: `zoomin-${z.index}`,
+          index: z.index, total: ZOOMIN_ITEMS.length,
+          img: item.img, origin: item.origin,
+          scale: z.answered ? 1.0 : ZOOM_SCALES[z.zoomLevel],
+          zoomLabel: z.answered ? '原圖揭曉' : ZOOM_LABELS[z.zoomLevel],
+          showHint: z.showHint, hint: z.showHint ? item.hint : '',
+          mode: z.mode, options: item.options,
+          answered: z.answered, correctIndex: z.answered ? item.correctIndex : null,
+          title: z.answered ? item.title : null
+        };
+      } else if (state.activeView === 'games' && state.activeGame === 'gkquiz') {
+        const g = state.gkquiz;
+        const q = g.deck[g.index];
+        const lv = q ? (GK_LEVEL_META[q.level] || GK_LEVEL_META[1]) : null;
+        snap.gameData = {
+          key: `gk-${g.index}-${g.started}`,
+          started: g.started, finished: g.finished,
+          index: g.index, total: g.deck.length,
+          timeLeft: g.timeLeft, mode: g.mode,
+          q: q ? q.q : '', cat: q ? q.cat : '',
+          levelLabel: lv ? `${lv.label} (+${lv.pts}分)` : '',
+          options: q ? q.options : [],
+          answered: g.answered,
+          correct: g.answered && q ? q.correct : null,
+          explain: g.answered && q ? q.explain : ''
+        };
+      } else if (state.activeView === 'games' && state.activeGame === 'trivia') {
+        const tr = state.trivia;
+        const q = TRIVIA_QUESTIONS[tr.index];
+        snap.gameData = {
+          key: `tr-${tr.index}`,
+          finished: tr.finished,
+          index: tr.index, total: TRIVIA_QUESTIONS.length,
+          timeLeft: tr.timeLeft,
+          q: q ? q.q : '',
+          options: q ? q.options : [],
+          answered: tr.answered,
+          correct: tr.answered && q ? q.correct : null,
+          explain: tr.answered && q ? q.explain : ''
+        };
+      }
+      return snap;
+    }
+
+    function broadcastRoomState() {
+      if (roleState.role !== 'admin' && roleState.role !== 'admin-preview') return;
+      const snap = buildRoomSnapshot();
+      roleState.hostConns = roleState.hostConns.filter(c => c && c.open);
+      roleState.hostConns.forEach(conn => {
+        try { conn.send({ type: 'ROOM_STATE', snapshot: snap }); } catch (_) {}
+      });
+      if (bc) {
+        try { bc.postMessage({ type: 'ROOM_STATE', pin: state.roomPin, snapshot: snap }); } catch (_) {}
+      }
+      const cntEl = document.getElementById('connectedPeersCount');
+      if (cntEl) cntEl.textContent = roleState.hostConns.length;
+      if (roleState.role === 'admin-preview') {
+        roleState.remoteSnapshot = snap;
+        renderParticipantView();
+      }
+    }
+
+    function updateHostSyncPill(text, ok) {
+      const pill = document.getElementById('hostSyncStatusPill');
+      if (!pill) return;
+      pill.textContent = text;
+      pill.className = ok
+        ? 'px-2.5 py-1 rounded-full bg-emerald-500/25 text-emerald-200 text-[11px] font-bold border border-emerald-400/40'
+        : 'px-2.5 py-1 rounded-full bg-amber-500/25 text-amber-200 text-[11px] font-bold border border-amber-400/40';
+    }
+
+    function startHostPeer() {
+      if (roleState.peer) {
+        try { roleState.peer.destroy(); } catch (_) {}
+        roleState.peer = null;
+      }
+      roleState.hostConns = [];
+      if (typeof Peer !== 'function') {
+        updateHostSyncPill('🟡 本機模擬模式', false);
+        return;
+      }
+      try {
+        const peerId = `hkpartyhub-${state.roomPin}`;
+        const peer = new Peer(peerId, { debug: 0 });
+        roleState.peer = peer;
+        peer.on('open', () => {
+          roleState.syncReady = true;
+          updateHostSyncPill('🟢 跨裝置 QR 即時同步就緒', true);
+        });
+        peer.on('connection', (conn) => {
+          conn.on('open', () => {
+            roleState.hostConns.push(conn);
+            const cntEl = document.getElementById('connectedPeersCount');
+            if (cntEl) cntEl.textContent = roleState.hostConns.length;
+            try { conn.send({ type: 'ROOM_STATE', snapshot: buildRoomSnapshot() }); } catch (_) {}
+          });
+          conn.on('data', (msg) => handleIncomingFromParticipant(msg, conn));
+          conn.on('close', () => {
+            roleState.hostConns = roleState.hostConns.filter(c => c !== conn);
+            const cntEl = document.getElementById('connectedPeersCount');
+            if (cntEl) cntEl.textContent = roleState.hostConns.length;
+          });
+        });
+        peer.on('error', () => {
+          updateHostSyncPill('🟡 本機同步模式（可掃碼模擬）', false);
+        });
+      } catch (_) {
+        updateHostSyncPill('🟡 本機模擬模式', false);
+      }
+    }
+
+    function handleIncomingFromParticipant(msg, conn) {
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'PLAYER_JOIN' && msg.player) {
+        const exists = state.players.find(p => p.id === msg.player.id);
+        if (!exists) {
+          const teamId = getLeastPopulatedTeamId();
+          const newPlayer = {
+            id: msg.player.id || ('p' + Date.now()),
+            name: String(msg.player.name || '同學').slice(0, 14),
+            avatar: msg.player.avatar || '😎',
+            teamId
+          };
+          state.players.push(newPlayer);
+          SoundFX.join();
+          if (state.activeView === 'lobby') renderTeamsGrid();
+          const t = state.teams.find(x => x.id === teamId);
+          showToast(`📱 ${newPlayer.avatar} ${newPlayer.name} 透過 QR Code 加入（${t ? t.name : ''}）`, 'success');
+          if (conn && conn.open) {
+            try { conn.send({ type: 'JOIN_ACK', player: newPlayer, snapshot: buildRoomSnapshot() }); } catch (_) {}
+          }
+          broadcastRoomState();
+        }
+      } else if (msg.type === 'PLAYER_ANSWER' && msg.playerName) {
+        const letters = ['A', 'B', 'C', 'D'];
+        showToast(`📱 ${msg.playerName} 揀咗選項 ${letters[msg.choice] || (msg.choice + 1)}`, 'info');
+      }
+    }
+
+    // Hook BroadcastChannel for same-device / multi-tab sync
+    if (bc) {
+      bc.onmessage = (ev) => {
+        const d = ev.data;
+        if (!d) return;
+        if (roleState.role === 'admin' && d.pin === state.roomPin) {
+          if (d.type === 'PLAYER_JOIN' || d.type === 'PLAYER_ANSWER') {
+            handleIncomingFromParticipant(d, null);
+          } else if (d.type === 'REQUEST_STATE') {
+            broadcastRoomState();
+          }
+        } else if (roleState.role === 'participant' && d.type === 'ROOM_STATE' && roleState.me) {
+          if (d.snapshot && d.snapshot.pin === roleState.me.pin) {
+            applyRemoteSnapshot(d.snapshot);
+          }
+        }
+      };
+    }
+
+    function applyRemoteSnapshot(snap) {
+      if (!snap) return;
+      const prevKey = roleState.remoteSnapshot && roleState.remoteSnapshot.gameData ? roleState.remoteSnapshot.gameData.key : null;
+      const nextKey = snap.gameData ? snap.gameData.key : null;
+      if (prevKey !== nextKey) {
+        roleState.mySubmittedKey = null;
+        roleState.mySubmittedChoice = null;
+      }
+      roleState.remoteSnapshot = snap;
+      if (roleState.me && snap.players) {
+        const syncedMe = snap.players.find(p => p.id === roleState.me.id || p.name === roleState.me.name);
+        if (syncedMe) roleState.me.teamId = syncedMe.teamId;
+      }
+      renderParticipantView();
+    }
+
+    function connectAsParticipant(pin, name, avatar) {
+      const myId = 'qr_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+      roleState.me = { id: myId, pin, name, avatar, teamId: null };
+      roleState.role = 'participant';
+      roleState.remoteSnapshot = null;
+
+      document.getElementById('authGate').classList.add('hidden');
+      document.getElementById('authGate').classList.remove('flex');
+      document.getElementById('adminShell').classList.add('hidden');
+      document.getElementById('participantShell').classList.remove('hidden');
+      document.getElementById('pExitPreviewBtn').classList.add('hidden');
+      document.getElementById('pTopAvatar').textContent = avatar;
+      document.getElementById('pTopName').textContent = name;
+      document.getElementById('pTopSyncBadge').textContent = '🟡 正在連接 Admin 房間...';
+
+      renderParticipantView();
+
+      // Try BroadcastChannel immediately (same-browser multi-tab)
+      if (bc) {
+        try {
+          bc.postMessage({ type: 'PLAYER_JOIN', pin, player: { id: myId, name, avatar } });
+          bc.postMessage({ type: 'REQUEST_STATE', pin });
+        } catch (_) {}
+      }
+
+      // Connect cross-device via PeerJS
+      if (typeof Peer === 'function') {
+        try {
+          const clientPeer = new Peer(undefined, { debug: 0 });
+          roleState.peer = clientPeer;
+          clientPeer.on('open', () => {
+            const conn = clientPeer.connect(`hkpartyhub-${pin}`, { reliable: true });
+            roleState.clientConn = conn;
+            conn.on('open', () => {
+              document.getElementById('pTopSyncBadge').textContent = '🟢 已連線 · 跟隨 Admin 主持中';
+              conn.send({ type: 'PLAYER_JOIN', player: { id: myId, name, avatar } });
+            });
+            conn.on('data', (msg) => {
+              if (msg && msg.type === 'JOIN_ACK') {
+                if (msg.player) roleState.me.teamId = msg.player.teamId;
+                if (msg.snapshot) applyRemoteSnapshot(msg.snapshot);
+              } else if (msg && msg.type === 'ROOM_STATE' && msg.snapshot) {
+                applyRemoteSnapshot(msg.snapshot);
+              }
+            });
+            conn.on('close', () => {
+              document.getElementById('pTopSyncBadge').textContent = '🔴 主持連線已中斷';
+            });
+          });
+          clientPeer.on('error', () => {
+            if (!roleState.remoteSnapshot) {
+              document.getElementById('pTopSyncBadge').textContent = '🟡 等待主持開啟房間 ' + formatPin(pin);
+            }
+          });
+        } catch (_) {}
+      }
+    }
+
+    function sendParticipantAnswer(choiceIdx, qKey) {
+      if (roleState.mySubmittedKey === qKey) return;
+      roleState.mySubmittedKey = qKey;
+      roleState.mySubmittedChoice = choiceIdx;
+      SoundFX.click();
+      const payload = { type: 'PLAYER_ANSWER', pin: roleState.me ? roleState.me.pin : state.roomPin, playerName: roleState.me ? roleState.me.name : '參加者', choice: choiceIdx };
+      if (roleState.clientConn && roleState.clientConn.open) {
+        try { roleState.clientConn.send(payload); } catch (_) {}
+      }
+      if (bc) {
+        try { bc.postMessage(payload); } catch (_) {}
+      }
+      renderParticipantView();
+    }
+
+    function renderParticipantView() {
+      const stage = document.getElementById('participantStage');
+      const snap = roleState.remoteSnapshot;
+      const me = roleState.me;
+      const teamBadgeEl = document.getElementById('pTopTeamBadge');
+
+      if (!snap) {
+        teamBadgeEl.textContent = `PIN ${me ? formatPin(me.pin) : ''}`;
+        stage.innerHTML = `
+          <div class="glass-card rounded-3xl p-8 text-center space-y-4">
+            <div class="text-5xl float-slow">⏳</div>
+            <h2 class="text-2xl font-black">正在連線至 Admin 主持房間…</h2>
+            <p class="text-sm text-purple-200">請確認 Admin 主持已經開啟房間 <strong class="text-yellow-300">${me ? formatPin(me.pin) : ''}</strong>。連線成功後，畫面會自動跟隨主持進度！</p>
+          </div>
+        `;
+        return;
+      }
+
+      const myTeam = snap.teams.find(t => me && t.id === me.teamId) || snap.teams[0];
+      if (myTeam) {
+        teamBadgeEl.textContent = `${myTeam.emoji} ${myTeam.name} · ${myTeam.score}分`;
+        teamBadgeEl.className = `px-3 py-1 rounded-full ${myTeam.badge} text-white text-xs font-black shadow`;
+      }
+
+      // 1. Lobby Waiting Screen
+      if (snap.activeView === 'lobby' || (snap.activeView === 'games' && !snap.activeGame)) {
+        const mates = snap.players.filter(p => myTeam && p.teamId === myTeam.id);
+        stage.innerHTML = `
+          <div class="space-y-4">
+            <div class="glass-card rounded-3xl p-6 text-center space-y-3">
+              <div class="text-5xl float-slow">🎉</div>
+              <h2 class="text-2xl font-black">已加入房間！</h2>
+              <p class="text-sm text-purple-200">🔒 你現正處於<strong>參加者跟隨模式</strong>，請等待 Admin 主持開始遊戲。</p>
+            </div>
+            ${myTeam ? `
+              <div class="rounded-3xl bg-gradient-to-br ${myTeam.bg} p-5 border border-white/25 shadow-xl space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="font-black text-lg">${myTeam.emoji} 你的組別：${myTeam.name}</div>
+                  <div class="px-3 py-1 rounded-full bg-black/25 text-sm font-black">${myTeam.score} 分</div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${mates.map(m => `<span class="px-3 py-1.5 rounded-xl bg-black/25 text-xs font-bold">${m.avatar} ${m.name}</span>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      // 2. Leaderboard View
+      if (snap.activeView === 'leaderboard') {
+        const sorted = [...snap.teams].sort((a, b) => b.score - a.score);
+        stage.innerHTML = `
+          <div class="glass-card rounded-3xl p-6 space-y-4">
+            <div class="text-center">
+              <div class="text-4xl">🏆</div>
+              <h2 class="text-2xl font-black text-yellow-300 mt-1">即時分組排行榜</h2>
+            </div>
+            <div class="space-y-2.5">
+              ${sorted.map((t, i) => `
+                <div class="flex items-center justify-between p-3.5 rounded-2xl ${myTeam && t.id === myTeam.id ? 'bg-yellow-400/25 border-2 border-yellow-300' : 'bg-black/25 border border-white/10'}">
+                  <span class="font-black text-base">#${i + 1} ${t.emoji} ${t.name}</span>
+                  <span class="font-black text-lg text-yellow-300">${t.score} 分</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 3. Active Games (Strictly Locked to Admin)
+      const gd = snap.gameData;
+      if (snap.activeGame === 'charades' && gd) {
+        stage.innerHTML = `
+          <div class="glass-card rounded-3xl p-7 text-center space-y-4">
+            <div class="text-5xl">📺</div>
+            <h2 class="text-2xl font-black">大電視進行中</h2>
+            <div class="inline-block px-4 py-1.5 rounded-full bg-white/15 font-black text-sm">出戰組別：${gd.teamName || '準備中'}</div>
+            <div class="text-5xl font-black text-yellow-300">${gd.running ? gd.timeLeft + 's' : (gd.finished ? '回合結束！' : '準備開局…')}</div>
+            <p class="text-sm text-purple-200">請望向 Admin 大螢幕一齊估題！（為防偷睇，參加者手機唔會顯示題目）</p>
+            <div class="text-sm font-black text-emerald-300">今輪已答中：${gd.correctCount} 題</div>
+          </div>
+        `;
+        return;
+      }
+
+      if (snap.activeGame === 'undercover' && gd) {
+        const myCard = gd.assignments.find(a => me && (a.playerId === me.id || a.name === me.name));
+        stage.innerHTML = `
+          <div class="glass-card rounded-3xl p-6 text-center space-y-4">
+            <div class="text-4xl">🕵️</div>
+            <h2 class="text-2xl font-black">誰是卧底 ${gd.cat ? `· ${gd.cat}` : ''}</h2>
+            ${gd.phase === 'setup' ? `<p class="text-sm text-purple-200">等待 Admin 主持派牌中…</p>` : ''}
+            ${(gd.phase === 'reveal' || gd.phase === 'vote') && myCard ? `
+              <div class="rounded-2xl bg-purple-950/80 border-2 border-yellow-400/70 p-5 space-y-3">
+                <div class="text-xs font-bold text-purple-200">你的專屬秘密詞語（切勿畀隔離偷睇！）</div>
+                <div class="text-3xl font-black text-yellow-300 py-2">
+                  ${roleState.ucWordOpen ? (myCard.role === 'blank' ? '⬜ 你係白板！' : myCard.word) : '🔒 點下方偷睇'}
+                </div>
+                <button id="pToggleUcWordBtn" class="kahoot-btn tap-target px-6 py-2.5 rounded-xl bg-yellow-400 text-purple-950 font-black text-sm">
+                  ${roleState.ucWordOpen ? '🙈 隱藏詞語' : '👀 偷睇我的詞語'}
+                </button>
+                ${myCard.eliminated ? '<div class="text-xs font-black text-rose-300">⚠️ 你已被投票淘汰</div>' : ''}
+              </div>
+            ` : (gd.phase === 'reveal' || gd.phase === 'vote') ? `<p class="text-sm text-purple-200">今局未抽中你上陣，一齊觀戰捉卧底！</p>` : ''}
+            ${gd.phase === 'result' ? `
+              <div class="space-y-3">
+                <div class="text-2xl font-black text-yellow-300">${gd.winner === 'civil' ? '🎉 平民勝出！' : '🕵️ 卧底勝出！'}</div>
+                <div class="text-sm font-bold">平民詞：${gd.civilWord} ｜ 卧底詞：${gd.spyWord}</div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+        const btn = document.getElementById('pToggleUcWordBtn');
+        if (btn) btn.onclick = () => { roleState.ucWordOpen = !roleState.ucWordOpen; renderParticipantView(); };
+        return;
+      }
+
+      if (snap.activeGame === 'zoomin' && gd) {
+        const colors = ['bg-[#E21B3C] border-[#a5122b]', 'bg-[#1368CE] border-[#0d4a96]', 'bg-[#D89E00] border-[#9c7200]', 'bg-[#26890C] border-[#1a6108]'];
+        const locked = gd.answered || roleState.mySubmittedKey === gd.key;
+        stage.innerHTML = `
+          <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between text-xs font-black">
+              <span class="px-2.5 py-1 rounded-full bg-amber-400 text-purple-950">局部放大鏡 ${gd.index + 1}/${gd.total}</span>
+              <span class="text-yellow-300">🔍 ${gd.zoomLabel}</span>
+            </div>
+            <div class="zoom-viewport relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-slate-900 border-2 border-white/20">
+              <img src="${gd.img}" alt="局部放大鏡" referrerpolicy="no-referrer" class="w-full h-full object-cover" style="transform:scale(${gd.scale});transform-origin:${gd.origin};" />
+            </div>
+            ${gd.hint ? `<div class="p-3 rounded-xl bg-yellow-400/20 text-xs font-bold text-yellow-200">💡 ${gd.hint}</div>` : ''}
+            ${gd.answered ? `<div class="p-3 rounded-2xl bg-emerald-600 text-center font-black">🎉 答案：${gd.title}</div>` : ''}
+            <div class="grid grid-cols-1 gap-2.5">
+              ${gd.options.map((opt, idx) => {
+                const picked = roleState.mySubmittedKey === gd.key && roleState.mySubmittedChoice === idx;
+                const isRight = gd.answered && idx === gd.correctIndex;
+                return `
+                  <button data-p-ans="${idx}" ${locked ? 'disabled' : ''} class="kahoot-btn tap-target py-3.5 px-4 rounded-2xl border-b-4 text-left font-black text-sm flex items-center justify-between ${colors[idx]} ${picked ? 'ring-4 ring-white' : ''} ${locked && !picked && !isRight ? 'opacity-40' : ''}">
+                    <span>${['A', 'B', 'C', 'D'][idx]}. ${opt}</span>
+                    ${isRight ? '<span>✅</span>' : (picked ? '<span>👆 已揀</span>' : '')}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        stage.querySelectorAll('[data-p-ans]').forEach(b => {
+          b.onclick = () => sendParticipantAnswer(Number(b.dataset.pAns), gd.key);
+        });
+        return;
+      }
+
+      if ((snap.activeGame === 'gkquiz' || snap.activeGame === 'trivia') && gd) {
+        if ((snap.activeGame === 'gkquiz' && !gd.started && !gd.finished) || gd.finished) {
+          stage.innerHTML = `
+            <div class="glass-card rounded-3xl p-7 text-center space-y-3">
+              <div class="text-5xl">${snap.activeGame === 'gkquiz' ? '🧠' : '⚡'}</div>
+              <h2 class="text-2xl font-black">${gd.finished ? '比賽結束！' : '準備開始問答…'}</h2>
+              <p class="text-sm text-purple-200">請跟隨 Admin 主持節奏！</p>
+            </div>
+          `;
+          return;
+        }
+        const colors = ['bg-[#E21B3C] border-[#a5122b]', 'bg-[#1368CE] border-[#0d4a96]', 'bg-[#D89E00] border-[#9c7200]', 'bg-[#26890C] border-[#1a6108]'];
+        const locked = gd.answered || roleState.mySubmittedKey === gd.key;
+        stage.innerHTML = `
+          <div class="glass-card rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between text-xs font-black">
+              <span>第 ${gd.index + 1} / ${gd.total} 題 ${gd.cat ? `· ${gd.cat}` : ''}</span>
+              <span class="text-xl text-yellow-300">${gd.timeLeft}s</span>
+            </div>
+            <div class="rounded-2xl bg-white text-purple-950 p-5 text-center font-black text-lg leading-snug shadow">
+              ${gd.q}
+            </div>
+            <div class="grid grid-cols-1 gap-2.5">
+              ${gd.options.map((opt, idx) => {
+                const picked = roleState.mySubmittedKey === gd.key && roleState.mySubmittedChoice === idx;
+                const isRight = gd.answered && idx === gd.correct;
+                return `
+                  <button data-p-ans="${idx}" ${locked ? 'disabled' : ''} class="kahoot-btn tap-target py-3.5 px-4 rounded-2xl border-b-4 text-left font-black text-sm flex items-center justify-between ${colors[idx]} ${picked ? 'ring-4 ring-white' : ''} ${locked && !picked && !isRight ? 'opacity-40' : ''}">
+                    <span>${['A', 'B', 'C', 'D'][idx]}. ${opt}</span>
+                    ${isRight ? '<span>✅</span>' : (picked ? '<span>👆 已作答</span>' : '')}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${gd.answered ? `<div class="p-3.5 rounded-2xl bg-purple-950/80 border border-yellow-300/40 text-xs font-bold text-purple-100">💡 ${gd.explain}</div>` : ''}
+          </div>
+        `;
+        stage.querySelectorAll('[data-p-ans]').forEach(b => {
+          b.onclick = () => sendParticipantAnswer(Number(b.dataset.pAns), gd.key);
+        });
+      }
+    }
+
+    function enterAdminMode() {
+      roleState.role = 'admin';
+      document.getElementById('authGate').classList.add('hidden');
+      document.getElementById('authGate').classList.remove('flex');
+      document.getElementById('participantShell').classList.add('hidden');
+      document.getElementById('adminShell').classList.remove('hidden');
+      startHostPeer();
+      switchView(state.activeView || 'lobby');
+      broadcastRoomState();
+    }
+
+    function openParticipantGate(prefillPin = '') {
+      roleState.role = 'gate';
+      const gate = document.getElementById('authGate');
+      gate.classList.remove('hidden');
+      gate.classList.add('flex');
+      document.getElementById('adminShell').classList.add('hidden');
+      document.getElementById('participantShell').classList.add('hidden');
+
+      const pinInput = document.getElementById('qrPinInput');
+      if (prefillPin) {
+        pinInput.value = prefillPin;
+        pinInput.readOnly = true;
+        pinInput.classList.add('opacity-90');
+      } else {
+        pinInput.readOnly = false;
+        pinInput.classList.remove('opacity-90');
+      }
+
+      const ap = document.getElementById('qrAvatarPicker');
+      ap.innerHTML = AVATARS.map(av => `
+        <button type="button" data-qr-av="${av}" class="h-10 rounded-xl text-xl flex items-center justify-center border transition ${av === roleState.qrAvatar ? 'bg-emerald-400 border-emerald-200 scale-105' : 'bg-white/10 border-white/15'}">${av}</button>
+      `).join('');
+      ap.querySelectorAll('[data-qr-av]').forEach(b => {
+        b.onclick = () => {
+          roleState.qrAvatar = b.dataset.qrAv;
+          ap.querySelectorAll('[data-qr-av]').forEach(x => {
+            const on = x.dataset.qrAv === roleState.qrAvatar;
+            x.className = `h-10 rounded-xl text-xl flex items-center justify-center border transition ${on ? 'bg-emerald-400 border-emerald-200 scale-105' : 'bg-white/10 border-white/15'}`;
+          });
+        };
+      });
+    }
+
+    function openAdminParticipantPreview() {
+      roleState.role = 'admin-preview';
+      roleState.me = state.players[0] ? { ...state.players[0], pin: state.roomPin } : { id: 'preview', name: '預覽同學', avatar: '😎', teamId: state.teams[0].id, pin: state.roomPin };
+      document.getElementById('adminShell').classList.add('hidden');
+      document.getElementById('participantShell').classList.remove('hidden');
+      document.getElementById('pExitPreviewBtn').classList.remove('hidden');
+      document.getElementById('pTopAvatar').textContent = roleState.me.avatar;
+      document.getElementById('pTopName').textContent = roleState.me.name + '（預覽）';
+      document.getElementById('pTopSyncBadge').textContent = '👁️ Admin 預覽參加者鎖定終端';
+      roleState.remoteSnapshot = buildRoomSnapshot();
+      renderParticipantView();
+    }
+
+    function setupAuthAndSyncEvents() {
+      document.getElementById('qrJoinForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pin = document.getElementById('qrPinInput').value.replace(/\s+/g, '');
+        const name = document.getElementById('qrNameInput').value.trim();
+        const err = document.getElementById('qrJoinError');
+        if (!/^\d{6}$/.test(pin)) {
+          err.textContent = '請輸入 6 位數字房間 PIN！';
+          err.classList.remove('hidden');
+          return;
+        }
+        if (!name) return;
+        err.classList.add('hidden');
+        SoundFX.join();
+        connectAsParticipant(pin, name, roleState.qrAvatar);
+      });
+
+      // Admin Status Modal
+      const closeSettings = () => {
+        document.getElementById('adminSettingsModal').classList.add('hidden');
+        document.getElementById('adminSettingsModal').classList.remove('flex');
+      };
+      document.getElementById('openAdminSettingsBtn').addEventListener('click', () => {
+        document.getElementById('adminSettingsModal').classList.remove('hidden');
+        document.getElementById('adminSettingsModal').classList.add('flex');
+        document.getElementById('connectedPeersCount').textContent = roleState.hostConns.length;
+      });
+      document.getElementById('closeAdminSettingsBtn').addEventListener('click', closeSettings);
+      document.getElementById('modalCopyQrLinkBtn').addEventListener('click', () => {
+        copyTextFallback(getJoinUrl());
+        closeSettings();
+      });
+      document.getElementById('previewParticipantBtn').addEventListener('click', openAdminParticipantPreview);
+      document.getElementById('modalPreviewPlayerBtn').addEventListener('click', () => { closeSettings(); openAdminParticipantPreview(); });
+      document.getElementById('pExitPreviewBtn').addEventListener('click', () => {
+        roleState.role = 'admin';
+        document.getElementById('participantShell').classList.add('hidden');
+        document.getElementById('adminShell').classList.remove('hidden');
+      });
+      document.getElementById('pLeaveBtn').addEventListener('click', () => {
+        if (roleState.role === 'admin-preview') {
+          roleState.role = 'admin';
+          document.getElementById('participantShell').classList.add('hidden');
+          document.getElementById('adminShell').classList.remove('hidden');
+          return;
+        }
+        if (roleState.peer) { try { roleState.peer.destroy(); } catch (_) {} roleState.peer = null; }
+        const lastPin = roleState.me ? roleState.me.pin : '';
+        roleState.me = null;
+        openParticipantGate(lastPin);
+      });
+
+      // Re-host PeerJS whenever Admin regenerates PIN
+      document.getElementById('regenPinBtn').addEventListener('click', () => {
+        if (roleState.role === 'admin') {
+          startHostPeer();
+          broadcastRoomState();
+        }
+      });
+
+      // If URL hash changes to #join=PIN, lock into Participant Terminal immediately
+      window.addEventListener('hashchange', () => {
+        const m = (window.location.hash || '').match(/#join=(\d{6})/);
+        if (m) openParticipantGate(m[1]);
+      });
+
+      // Broadcast state automatically every 1.2s while Admin is active
+      setInterval(() => {
+        if (roleState.role === 'admin') broadcastRoomState();
+      }, 1200);
+    }
+
+    // =========================================================================
+    // 11. INITIALIZE ON LOAD
+    // =========================================================================
+    window.addEventListener('load', () => {
+      setupGlobalEvents();
+      setupAuthAndSyncEvents();
+      document.getElementById('headerPinText').textContent = formatPin(state.roomPin);
+      document.getElementById('lobbyPinDisplay').textContent = formatPin(state.roomPin);
+      renderQRCode();
+
+      // Routing Rule:
+      // - QR Code link (#join=PIN) -> Strictly locked Participant Terminal ONLY
+      // - Direct host link (no #join=) -> Directly into Admin Host Dashboard!
+      const hash = window.location.hash || '';
+      const m = hash.match(/#join=(\d{6})/);
+      if (m) {
+        openParticipantGate(m[1]);
+      } else {
+        enterAdminMode();
+      }
+      refreshIcons();
+    });
+  </script>
+</body>
+</html>
