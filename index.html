@@ -1591,7 +1591,7 @@
         category: 'ALL',
         difficulty: 'ALL',  // 'ALL' | 'HARD' (level>=2) | 'EXTREME' (level===3)
         count: 16,          // 8 | 16 | 32 | 76
-        mode: 'compulsory', // 'compulsory' (必答題) | 'buzz' (搶答題)
+        mode: 'buzz',       // 'buzz' (所有組別搶答，預設) | 'compulsory' (全場必答)
         penalty: true,      // -50 pts in buzz mode
         teamId: 't1',
         deck: [],
@@ -1732,7 +1732,7 @@
       if (reason) {
         showToast(`${team.emoji} ${team.name} ${delta >= 0 ? '+' : ''}${delta} 分（${reason}｜總分 ${team.score}）`, delta >= 0 ? 'success' : 'warn');
       }
-      if (typeof broadcastRoomState === 'function') broadcastRoomState();
+      if (typeof broadcastRoomState === 'function') broadcastRoomState(true);
     }
 
     function hasUncommittedSessionScores() {
@@ -3302,28 +3302,20 @@
             <div id="gkBar" class="h-full bg-gradient-to-r from-cyan-400 via-yellow-400 to-rose-500 transition-all duration-300" style="width:${pct}%"></div>
           </div>
 
-          <!-- Multi-Team Simultaneous Banner -->
+          <!-- All-Teams Buzz-In Banner (No single-team selector) -->
           <div class="flex flex-wrap items-center justify-between gap-2 bg-black/25 px-3.5 py-2.5 rounded-2xl border border-white/10">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-1 rounded-lg bg-cyan-500/25 border border-cyan-300/40 text-cyan-100 text-xs font-black">
-                👥 全場多組共同作答
+              <span class="px-2.5 py-1 rounded-lg bg-yellow-400 text-purple-950 text-xs font-black">
+                ⚡ 所有組別同時搶答
               </span>
               <span class="text-xs font-bold text-purple-200">
-                ${g.mode === 'buzz' ? '各組同時喺手機搶答：最快答中即時加分，答錯鎖定該組並開放其餘組補答' : '各組同時喺手機作答：全員完成自動揭曉，所有答中組別一齊加分'}
+                ${g.mode === 'buzz' ? '全場各組一齊喺手機搶答：最快答中組別即時加分，答錯鎖定該組並即時開放其餘組補答' : '全場各組一齊喺手機作答：全員完成自動揭曉，所有答中組別一齊加分'}
               </span>
             </div>
-            ${state.players.length === 0 ? `
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[11px] font-bold text-purple-300">主持代答組別：</span>
-                ${state.teams.map(t => {
-                  const isLocked = g.mode === 'buzz' && g.lockedWrongTeams.includes(t.id);
-                  return `
-                    <button data-gk-team="${t.id}" ${isLocked ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-[11px] font-black border transition ${isLocked ? 'bg-rose-950/50 border-rose-500/40 text-rose-300 line-through opacity-50' : t.id === g.teamId ? `${t.badge} border-white shadow` : 'bg-white/10 border-white/15 text-white/75'}">
-                      ${t.emoji} ${t.name}${isLocked ? ' ❌' : ''}
-                    </button>
-                  `;
-                }).join('')}
-              </div>
+            ${!g.answered ? `
+              <button id="gkRevealNowBtn" class="px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-black text-white shrink-0">
+                ✨ 直接揭曉答案
+              </button>
             ` : ''}
           </div>
 
@@ -3384,6 +3376,19 @@
             showAutoRevealBtn: g.mode === 'compulsory' && Object.keys(g.submissions || {}).length > 0
           })}
 
+          ${g.answered && !g.winnerInfo && (!g.roundTeamSummary || !g.roundTeamSummary.some(r => r.pts > 0)) ? `
+            <div class="rounded-2xl bg-amber-500/15 border border-amber-300/40 p-3.5 space-y-2 pop-in">
+              <div class="text-xs font-black text-amber-200">🏆 現場口頭搶答補加分（如冇用手機作答，直接點答中嘅組別即時加 +${lv.pts} 分）：</div>
+              <div class="flex flex-wrap gap-2">
+                ${state.teams.map(t => `
+                  <button data-gk-oral-award="${t.id}" class="kahoot-btn px-3.5 py-2 rounded-xl bg-gradient-to-br ${t.bg} border border-white/25 text-xs font-black text-white shadow">
+                    ${t.emoji} ${t.name} +${lv.pts}分
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
           ${g.answered ? `
             <div class="rounded-2xl bg-purple-950/75 border border-emerald-300/40 p-4 flex flex-wrap items-center justify-between gap-3 pop-in">
               <div class="text-sm font-bold text-purple-100">💡 解析：${q.explain}</div>
@@ -3399,8 +3404,33 @@
         </div>
       `;
 
-      mount.querySelectorAll('[data-gk-team]').forEach(btn => {
-        btn.onclick = () => { g.teamId = btn.dataset.gkTeam; renderGkQuizGame(); };
+      const revealNowBtn = document.getElementById('gkRevealNowBtn');
+      if (revealNowBtn) {
+        revealNowBtn.onclick = () => {
+          if (g.mode === 'compulsory' && Object.keys(g.submissions || {}).length > 0) {
+            finalizeGkCompulsoryQuestion('manual');
+          } else {
+            clearActiveTimer();
+            g.running = false;
+            g.answered = true;
+            SoundFX.click();
+            renderGkQuizGame();
+          }
+        };
+      }
+      mount.querySelectorAll('[data-gk-oral-award]').forEach(btn => {
+        btn.onclick = () => {
+          if (g.winnerInfo) return;
+          const tid = btn.dataset.gkOralAward;
+          const pts = lv.pts;
+          g.correctCount++;
+          g.sessionPoints += pts;
+          g.winnerInfo = { teamId: tid, playerName: '口頭搶答', avatar: '🗣️', elapsedMs: null, pts, isRebound: false };
+          addSessionScore(tid, pts, '極速常識口頭搶答');
+          SoundFX.correct();
+          fireConfetti();
+          renderGkQuizGame();
+        };
       });
       mount.querySelectorAll('[data-gk-opt]').forEach(btn => {
         btn.onclick = () => answerGkQuiz(Number(btn.dataset.gkOpt));
@@ -3649,38 +3679,22 @@
     function answerGkQuiz(optIdx) {
       const g = state.gkquiz;
       if (g.answered) return;
-      if (g.mode === 'buzz') {
-        evaluateGkBuzzAttempt(g.teamId, optIdx, { playerName: '主持操作', avatar: '🎙️' });
-        return;
-      }
-      // If real participants have already submitted answers in compulsory mode, score ALL participating teams!
-      if (Object.keys(g.submissions || {}).length > 0) {
+      if (g.mode === 'compulsory' && Object.keys(g.submissions || {}).length > 0) {
         finalizeGkCompulsoryQuestion('manual');
         return;
       }
-      // Compulsory mode manual host click (when no phone players submitted)
+      // Host manually clicks an option on the big screen -> reveal answer and let host tap the winning team below!
       clearActiveTimer();
       g.running = false;
       g.answered = true;
       g.selectedOption = optIdx;
       const q = g.deck[g.index];
-      const lv = GK_LEVEL_META[q.level] || GK_LEVEL_META[1];
-
       if (optIdx === q.correct) {
-        g.correctCount++;
-        g.streak++;
-        const speedBonus = g.timeLeft * 5;
-        const streakBonus = g.streak >= 2 ? 50 : 0;
-        const totalPts = lv.pts + speedBonus + streakBonus;
-        g.sessionPoints += totalPts;
-        const bonusNote = streakBonus > 0 ? `（含極速+${speedBonus}、連勝+50）` : `（含極速+${speedBonus}）`;
-        addSessionScore(g.teamId, totalPts, `極速常識搶答 ${bonusNote}`);
         SoundFX.correct();
-        fireConfetti();
+        showToast('✅ 正確答案已揭曉！請於下方點選答中組別加分', 'success');
       } else {
-        g.streak = 0;
         SoundFX.wrong();
-        showToast('答錯咗！睇下下面嘅解析～', 'error');
+        showToast('❌ 該選項不正確，已揭曉正確答案', 'warn');
       }
       renderGkQuizGame();
     }
@@ -5533,8 +5547,12 @@
               mqttTopic(pin, 'host-online'),
               mqttTopic(pin, `to-player/${myId}`),
               mqttTopic(pin, 'state/public')
-            ], { qos: 1 }, () => {
+            ], { qos: 0 }, () => {
               sendJoinEverywhere();
+              if (roleState.pendingAnswerPayload) {
+                publishMqtt(mqttTopic(pin, 'to-host'), roleState.pendingAnswerPayload, { qos: 0 });
+                roleState.pendingAnswerPayload = null;
+              }
             });
           });
 
@@ -5610,7 +5628,11 @@
         qKey,
         choice: choiceIdx
       };
-      publishMqtt(mqttTopic(pin, 'to-host'), payload, { qos: 0 });
+      const sentMqtt = publishMqtt(mqttTopic(pin, 'to-host'), payload, { qos: 0 });
+      if (!sentMqtt && roleState.role === 'participant' && roleState.me) {
+        roleState.pendingAnswerPayload = payload;
+        connectAsParticipant(roleState.me.pin, roleState.me.name, roleState.me.avatar, roleState.me.brokerIdx || 0);
+      }
       if (bc) {
         try { bc.postMessage(payload); } catch (_) {}
       }
