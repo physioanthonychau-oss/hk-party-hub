@@ -109,6 +109,33 @@
 </head>
 <body class="antialiased selection:bg-yellow-400 selection:text-purple-950">
 
+  <!-- ==================== CLEAR ALL PLAYERS CONFIRMATION MODAL ==================== -->
+  <div id="clearPlayersModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md glass-card rounded-3xl p-6 shadow-2xl space-y-4 pop-in border-2 border-rose-400/50">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-rose-500/30 border border-rose-400/50 flex items-center justify-center text-2xl shrink-0">🗑️</div>
+        <div>
+          <h3 class="text-lg font-black text-white">一鍵移除所有參加者</h3>
+          <p id="clearPlayersSummary" class="text-xs text-purple-200 mt-0.5">確定要清空房間內所有參加者？</p>
+        </div>
+      </div>
+      <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-black/30 border border-white/15 cursor-pointer">
+        <input id="clearTeamHistoryToggle" type="checkbox" checked class="w-4 h-4 mt-0.5 accent-rose-400 shrink-0" />
+        <span class="text-xs text-purple-100 leading-relaxed">
+          <b>同時清除「離線重連同組」記憶</b>（建議換下一批同學時勾選；如唔勾選，同學重新掃碼仍會返去原本組別）
+        </span>
+      </label>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="cancelClearPlayersBtn" type="button" class="py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-black text-sm">
+          取消
+        </button>
+        <button id="confirmClearPlayersBtn" type="button" class="kahoot-btn py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 border-b-4 border-rose-800 text-white font-black text-sm">
+          🗑️ 確認移除全部
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== PARTICIPANT QR TERMINAL JOIN GATE (QR-ONLY) ==================== -->
   <div id="authGate" class="fixed inset-0 z-50 hidden items-center justify-center bg-gradient-to-br from-[#3b0764] via-[#25076B] to-[#120336] p-4 overflow-y-auto">
     <div class="w-full max-w-md glass-card rounded-[2rem] p-6 sm:p-8 shadow-2xl space-y-5 pop-in my-auto">
@@ -116,6 +143,20 @@
         <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-indigo-600 flex items-center justify-center shadow-xl font-black text-3xl text-white">📱</div>
         <h1 class="text-2xl sm:text-3xl font-black tracking-tight">HK PartyHub 參加者終端</h1>
         <p class="text-xs sm:text-sm text-purple-200 font-semibold">掃描 QR Code 專用入口 · 加入後將自動跟隨主持進行遊戲</p>
+      </div>
+
+      <!-- Quick Rejoin Same Team Banner (shown automatically if participant previously joined this room) -->
+      <div id="qrRejoinBanner" class="hidden rounded-2xl bg-emerald-500/20 border-2 border-emerald-400/60 p-3.5 space-y-2.5">
+        <div class="flex items-center gap-2.5">
+          <span id="qrRejoinAvatar" class="text-2xl">😎</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-black text-emerald-200">🔄 偵測到你剛才嘅離線紀錄</div>
+            <div id="qrRejoinInfo" class="text-xs text-white font-bold truncate">可直接重連返回原本組別</div>
+          </div>
+        </div>
+        <button type="button" id="qrQuickRejoinBtn" class="kahoot-btn tap-target w-full py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 border-b-4 border-yellow-600 text-purple-950 font-black text-sm">
+          ⚡ 一鍵重連返回原組
+        </button>
       </div>
 
       <!-- Participant QR Join Form (Strictly Locked to Participant Terminal) -->
@@ -326,6 +367,9 @@
               </label>
               <button id="shuffleTeamsBtn" class="kahoot-btn px-3 py-1.5 rounded-xl bg-pink-500 hover:bg-pink-400 border-b-4 border-pink-700 text-xs font-extrabold flex items-center gap-1.5">
                 <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> 隨機平均分組
+              </button>
+              <button id="clearAllPlayersBtn" class="kahoot-btn px-3 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 border-b-4 border-rose-800 text-xs font-extrabold flex items-center gap-1.5">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 移除全部玩家
               </button>
             </div>
           </div>
@@ -641,14 +685,14 @@
       {
         id: 'zoomin',
         title: '局部放大鏡',
-        subtitle: '24 張香港多元範疇實景照 × 9.0x 極限微距',
+        subtitle: '40 張香港多元範疇實景照 × 9.0x 極限微距',
         tag: '經典必玩',
         tagColor: 'bg-amber-500',
         gradient: 'from-amber-500 to-orange-600',
         emoji: '🔍',
         players: '全班搶答',
-        duration: '24 題五大範疇',
-        desc: '24 張實景照涵蓋美食、交通基建、地標地質、傳統節慶文化及懷舊日常！900% 極限微距分 5 級拉遠，支援分類篩選。'
+        duration: '40 題五大範疇',
+        desc: '40 張實景照涵蓋美食、交通基建、地標地質、傳統節慶文化及懷舊日常！900% 極限微距分 5 級拉遠，支援分類篩選。'
       },
       {
         id: 'gkquiz',
@@ -731,7 +775,7 @@
       {
         id: 'z4', cat: '🍜 美食與飲品',
         title: '港式菠蘿包',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_Food_bread_%E8%8F%A0%E8%98%BF%E5%8C%85_Pineapple_bun_Catherine_Bakery_April-2011.JPG?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_Food_bread_%E8%8F%A0%E8%98%BF%E5%8C%85_Pineapple_bun_Catherine_Bakery_April-2011.JPG?width=640',
         origin: '62% 38%',
         hint: '麵包店金黃酥脆裂紋招牌包，入面並冇真正生果！',
         options: ['酥皮蛋撻', '墨西哥包', '花生醬西多士', '港式菠蘿包'],
@@ -740,7 +784,7 @@
       {
         id: 'z7', cat: '🍜 美食與飲品',
         title: '港式雞蛋仔',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Eggette_in_Hong_Kong_5.JPG?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Eggette_in_Hong_Kong_5.JPG?width=640',
         origin: '38% 55%',
         hint: '倒蛋漿落蜂巢形鐵模即叫即烘，放學掃街必買嘅脆卜卜經典小食！',
         options: ['港式格仔餅烤盤', '章魚小丸子鐵板', '港式雞蛋仔', '傳統瓦缽仔糕'],
@@ -749,7 +793,7 @@
       {
         id: 'z8', cat: '🍜 美食與飲品',
         title: '咖喱魚蛋豬皮蘿蔔',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Curry_Fish_Balls_1A.jpg?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Curry_Fish_Balls_1A.jpg?width=640',
         origin: '60% 45%',
         hint: '小食店熱辣辣街頭三寶，吸晒香濃微辣醬汁！',
         options: ['柱侯牛雜蘿蔔', '車仔麵配鹵水汁', '煎釀三寶配豉油', '咖喱魚蛋豬皮蘿蔔'],
@@ -758,7 +802,7 @@
       {
         id: 'z3', cat: '🍜 美食與飲品',
         title: '維他奶玻璃樽',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_PolyU_Campus_Open_Day_Sun_CAN_Vitasoy_Glass_Bottles.JPG?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_PolyU_Campus_Open_Day_Sun_CAN_Vitasoy_Glass_Bottles.JPG?width=640',
         origin: '58% 42%',
         hint: '士多暖櫃冬天必飲、夏天冰凍解渴，飲完要交返個玻璃樽畀老闆！',
         options: ['十字牌鮮奶玻璃樽', '可口可樂玻璃樽', '維他奶玻璃樽', '菓汁先生玻璃樽'],
@@ -767,7 +811,7 @@
       {
         id: 'z13', cat: '🍜 美食與飲品',
         title: '港式新鮮蛋撻',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_Food_Hot_n_Fresh_Egg_Tart.JPG?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_Food_Hot_n_Fresh_Egg_Tart.JPG?width=640',
         origin: '44% 56%',
         hint: '分成牛油曲奇皮同酥皮兩大門派，新鮮出爐中間滑溜蛋漿最考功夫！',
         options: ['港式新鮮蛋撻', '葡式焦糖蛋撻', '法式燉蛋布甸', '椰撻'],
@@ -776,7 +820,7 @@
       {
         id: 'z14', cat: '🍜 美食與飲品',
         title: '港式茶樓竹蒸籠',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Dim_Sum_Steam_Baskets_by_tracyhunter_in_HK.jpg?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Dim_Sum_Steam_Baskets_by_tracyhunter_in_HK.jpg?width=640',
         origin: '54% 46%',
         hint: '去酒樓飲茶「一盅兩件」必備器皿，一疊疊冒住熱氣推出嚟！',
         options: ['手織藤籃', '港式茶樓竹蒸籠', '中式竹製篩箕', '日式壽司木桶'],
@@ -787,7 +831,7 @@
       {
         id: 'z2', cat: '🚇 交通與基建',
         title: '香港紅色市區的士',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_Toyota_Comfort_Red_Taxi.jpg?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_Toyota_Comfort_Red_Taxi.jpg?width=640',
         origin: '64% 62%',
         hint: '銀頂紅身，擋風玻璃通常擺住塊紅／綠色牌仔，行勻港九新界大部份地方。',
         options: ['香港紅色小巴', '香港紅色市區的士', '消防處先遣指揮車', '舊款九巴紅身巴士'],
@@ -796,7 +840,7 @@
       {
         id: 'z5', cat: '🚇 交通與基建',
         title: '天星小輪',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Star_Ferry._Victoria_Harbor._Hong_Kong..jpg?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Star_Ferry._Victoria_Harbor._Hong_Kong..jpg?width=640',
         origin: '62% 65%',
         hint: '百年綠白渡輪，上層有可翻轉靠背嘅星形木椅，穿梭維港兩岸。',
         options: ['天星小輪', '長洲普通渡輪', '鴨靈號中式帆船', '西灣河至觀塘街渡'],
@@ -805,7 +849,7 @@
       {
         id: 'z6', cat: '🚇 交通與基建',
         title: '香港雙層電車（叮叮）',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hong_Kong_Tramways_Double_Decker_Tram_(Ank_Kumar)_01.jpg?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hong_Kong_Tramways_Double_Decker_Tram_(Ank_Kumar)_01.jpg?width=640',
         origin: '44% 32%',
         hint: '只在港島北岸行駛，無冷氣版本仲可以拉開木窗吹海風，經過會響鐘。',
         options: ['復古雙層開篷巴士', '香港雙層電車（叮叮）', '太平山頂纜車', '屯門輕鐵列車'],
@@ -814,7 +858,7 @@
       {
         id: 'z12', cat: '🚇 交通與基建',
         title: '太平山頂纜車',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hongkong_peak_tram.jpg?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hongkong_peak_tram.jpg?width=640',
         origin: '46% 52%',
         hint: '1888 年通車，沿住陡峭斜坡拉鋼纜上山，望出窗外啲高樓大廈全部變到斜晒！',
         options: ['海洋公園登山列車', '香港雙層電車', '昂坪360吊車', '太平山頂纜車'],
@@ -823,7 +867,7 @@
       {
         id: 'z15', cat: '🚇 交通與基建',
         title: '青馬大橋',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tsing_Ma_Bridge_from_Hong_Kong_Harbor.jpg?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tsing_Ma_Bridge_from_Hong_Kong_Harbor.jpg?width=640',
         origin: '42% 52%',
         hint: '1997 年通車嘅行車鐵路兩用懸索吊橋，去赤鱲角機場同大嶼山必經地標！',
         options: ['昂船洲大橋', '汲水門大橋', '青馬大橋', '汀九橋'],
@@ -834,7 +878,7 @@
       {
         id: 'z9', cat: '🏛️ 地標與自然地質',
         title: '滙豐總行銅獅子',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_HSBC_Lion_9.jpg?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_HSBC_Lion_9.jpg?width=640',
         origin: '42% 38%',
         hint: '中環德輔道中一對著名青銅瑞獸，分別叫「史提芬」同「施迪」。',
         options: ['滙豐總行銅獅子', '九龍公園石獅子', '黃大仙祠銅麒麟', '中銀大廈花崗岩雕塑'],
@@ -843,7 +887,7 @@
       {
         id: 'z11', cat: '🏛️ 地標與自然地質',
         title: '尖沙咀前九廣鐵路鐘樓',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_TST_Clock_Tower_1.jpg?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_TST_Clock_Tower_1.jpg?width=640',
         origin: '50% 34%',
         hint: '紅磚加花崗岩建成嘅法定古蹟，1915 年落成，企喺文化中心廣場望住維港。',
         options: ['香港大學本部大樓', '前終審法院大樓', '尖沙咀前九廣鐵路鐘樓', '舊大埔警署紅磚屋'],
@@ -852,7 +896,7 @@
       {
         id: 'z16', cat: '🏛️ 地標與自然地質',
         title: '大嶼山天壇大佛',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tian_Tan_Buddha_-_Hong_Kong.JPG?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tian_Tan_Buddha_-_Hong_Kong.JPG?width=640',
         origin: '48% 36%',
         hint: '坐落於昂坪木魚峰上嘅巨型青銅坐佛，要行 268 級樓梯先上到蓮花座！',
         options: ['慈山寺觀音像', '大嶼山天壇大佛', '萬佛寺金佛像', '志蓮淨苑銅像'],
@@ -861,7 +905,7 @@
       {
         id: 'z17', cat: '🏛️ 地標與自然地質',
         title: '西貢萬宜水庫六角形岩柱',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hexagonal_volcanic_tuffs_at_East_Dam_of_High_Island_Reservoir_1.jpg?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hexagonal_volcanic_tuffs_at_East_Dam_of_High_Island_Reservoir_1.jpg?width=640',
         origin: '56% 48%',
         hint: '一億四千萬年前火山爆發冷卻形成嘅世界級地質奇觀，位於香港世界地質公園東壩！',
         options: ['獅子山花崗岩峭壁', '東平洲頁岩海蝕平台', '西貢萬宜水庫六角形岩柱', '城門水塘堤壩石牆'],
@@ -870,7 +914,7 @@
       {
         id: 'z18', cat: '🏛️ 地標與自然地質',
         title: '大澳水上棚屋',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tai_O_stilt_houses_01.jpg?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tai_O_stilt_houses_01.jpg?width=640',
         origin: '44% 58%',
         hint: '位於大嶼山西端、有「東方威尼斯」之稱嘅傳統漁村特色木柱建築！',
         options: ['大澳水上棚屋', '鯉魚門海傍木屋', '香港仔避風塘艇戶', '馬灣舊漁村'],
@@ -881,7 +925,7 @@
       {
         id: 'z19', cat: '🎭 節慶與本土文化',
         title: '長洲太平清醮包山',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cheung_Chau_Bun_Tower_2008_(1).jpg?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cheung_Chau_Bun_Tower_2008_(1).jpg?width=640',
         origin: '50% 44%',
         hint: '每年農曆四月初八北帝廟廣場豎起嘅巨型竹棚塔，上面掛滿印有紅色「平安」二字嘅包！',
         options: ['農曆新年許願樹', '長洲太平清醮包山', '戲棚竹架花牌', '中秋大型花燈塔'],
@@ -890,7 +934,7 @@
       {
         id: 'z20', cat: '🎭 節慶與本土文化',
         title: '大坑舞火龍',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tai_Hang_Fire_Dragon_1.jpg?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tai_Hang_Fire_Dragon_1.jpg?width=640',
         origin: '48% 52%',
         hint: '每年中秋節一連三晚喺銅鑼灣大坑舉行、插滿過萬枝點燃線香嘅百年非遺傳統！',
         options: ['大坑舞火龍', '農曆新年醒獅巡遊', '端午節龍舟競渡', '元宵節舞麒麟'],
@@ -899,7 +943,7 @@
       {
         id: 'z21', cat: '🎭 節慶與本土文化',
         title: '嗇色園黃大仙祠',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Wong_Tai_Sin_Temple2.JPG?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Wong_Tai_Sin_Temple2.JPG?width=640',
         origin: '52% 42%',
         hint: '「有求必應」聞名全港，大年初一搶頭炷香同求籤解籤最熱鬧嘅九龍古廟！',
         options: ['沙田車公廟', '上環文武廟', '嗇色園黃大仙祠', '大埔林村天后廟'],
@@ -908,7 +952,7 @@
       {
         id: 'z22', cat: '🎭 節慶與本土文化',
         title: '香港麻雀牌',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_Mahjong_Tiles_with_equipment.jpg?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_Mahjong_Tiles_with_equipment.jpg?width=640',
         origin: '56% 52%',
         hint: '過年過節四個人圍埋「開枱」必備國粹！有筒、索、萬同東南西北中發白。',
         options: ['象棋棋子', '天九牌', '波子棋盤', '香港麻雀牌'],
@@ -919,7 +963,7 @@
       {
         id: 'z1', cat: '🏙️ 街頭懷舊與日常',
         title: '紅白藍膠袋',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_Red-White-Blue_bags.JPG?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/HK_Red-White-Blue_bags.JPG?width=640',
         origin: '32% 68%',
         hint: '編織尼龍材質，堅韌耐用，象徵老一代香港人拼搏精神，搬屋返鄉下必備！',
         options: ['紅白藍膠袋', '舊式街市遮陽帆布', '摺疊買餸車布袋', '沙灘防潮地蓆'],
@@ -928,7 +972,7 @@
       {
         id: 'z10', cat: '🏙️ 街頭懷舊與日常',
         title: '香港郵政綠色郵筒',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hong_Kong_Post_street_posting_box_number_110.jpg?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hong_Kong_Post_street_posting_box_number_110.jpg?width=640',
         origin: '50% 44%',
         hint: '97 年前係紅色，回歸後統一油上標誌性深綠色，企喺街角幫你寄信！',
         options: ['街頭綠色垃圾桶', '香港郵政綠色郵筒', '舊式公眾電話亭', '路邊配電箱'],
@@ -937,7 +981,7 @@
       {
         id: 'z23', cat: '🏙️ 街頭懷舊與日常',
         title: '八達通拍卡讀卡器',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Octopus_Card_Access_Control.JPG?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Octopus_Card_Access_Control.JPG?width=640',
         origin: '50% 48%',
         hint: '香港人每日搭車、買嘢同入大廈都會「嘟」一聲嘅智能拍卡感應器！',
         options: ['信用卡感應機', '港鐵單程票插槽', '八達通拍卡讀卡器', '停車場入閘按鈕'],
@@ -946,10 +990,164 @@
       {
         id: 'z24', cat: '🏙️ 街頭懷舊與日常',
         title: '旺角舊式霓虹燈招牌',
-        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/%E9%A6%99%E6%B8%AF%E9%9C%93%E8%99%B9%E7%87%88%E6%8B%9B%E7%89%8C_Hong_Kong_Neon_Lights_%E7%A0%B5%E8%98%AD%E8%A1%97_Portland_Street_%E6%97%BA%E8%A7%92_Mong_Kok,_2008.jpg?width=1000',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/%E9%A6%99%E6%B8%AF%E9%9C%93%E8%99%B9%E7%87%88%E6%8B%9B%E7%89%8C_Hong_Kong_Neon_Lights_%E7%A0%B5%E8%98%AD%E8%A1%97_Portland_Street_%E6%97%BA%E8%A7%92_Mong_Kok,_2008.jpg?width=640',
         origin: '44% 46%',
         hint: '五光十色懸掛喺馬路上空嘅手屈玻璃光管招牌，係香港電影同夜景最具代表性嘅視覺記憶！',
         options: ['紅綠燈交通燈箱', '商場 LED 電視幕牆', '廟街夜市布燈籠', '旺角舊式霓虹燈招牌'],
+        correctIndex: 3
+      },
+      // === 新增 16 題香港實景放大鏡（合共 40 題）===
+      // 🍜 美食與飲品 (+4)
+      {
+        id: 'z25', cat: '🍜 美食與飲品',
+        title: '港式絲襪奶茶（黑白淡奶杯）',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hong_Kong_Milk_Tea,_Cha_Chaan_Teng-style_with_Black_and_White_cup.jpg?width=640',
+        origin: '52% 48%',
+        hint: '茶餐廳必備厚身乳牛圖案陶瓷杯，沖出香滑回甘嘅港式名物！',
+        options: ['港式絲襪奶茶（黑白淡奶杯）', '鴛鴦咖啡杯', '港式熱阿華田', '台式珍珠奶茶'],
+        correctIndex: 0
+      },
+      {
+        id: 'z26', cat: '🍜 美食與飲品',
+        title: '茶餐廳西多士配奶茶',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cha_Chaan_Teng.jpg?width=640',
+        origin: '35% 55%',
+        hint: '炸到金黃鬆脆嘅花生醬多士，面頭擺一塊牛油再淋滿糖漿，下午茶邪惡首選！',
+        options: ['鮮油菠蘿包', '茶餐廳西多士配奶茶', '沙爹牛肉公仔麵', '豬扒包配凍檸茶'],
+        correctIndex: 1
+      },
+      {
+        id: 'z27', cat: '🍜 美食與飲品',
+        title: '蜜汁叉燒',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Char_siu,_West_Villa_Restaurant,_Hong_Kong_-_20160221.jpg?width=640',
+        origin: '50% 50%',
+        hint: '港式燒味店招牌半肥瘦燶邊美味，配白飯加隻煎蛋就變「黯然銷魂飯」！',
+        options: ['脆皮燒腩仔', '豉油雞脾', '蜜汁叉燒', '紅燒乳鴿'],
+        correctIndex: 2
+      },
+      {
+        id: 'z28', cat: '🍜 美食與飲品',
+        title: '港式鮮蝦雲吞麵',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/759_Wonton_Noodles.JPG?width=640',
+        origin: '48% 52%',
+        hint: '爽口彈牙嘅銀絲竹昇麵，配大地魚清湯同幾粒飽滿鮮蝦散尾雲吞！',
+        options: ['清湯牛腩河粉', '魚蛋粉', '車仔麵', '港式鮮蝦雲吞麵'],
+        correctIndex: 3
+      },
+
+      // 🚇 交通與基建 (+4)
+      {
+        id: 'z29', cat: '🚇 交通與基建',
+        title: '九巴雙層巴士',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hong_Kong_KMB_Bus_Route_606A.JPG?width=640',
+        origin: '50% 44%',
+        hint: '穿梭九龍、新界及過海隧道嘅香港主要專營雙層巴士！',
+        options: ['九巴雙層巴士', '城巴機場快線', '港鐵接駁巴士', '新大嶼山巴士'],
+        correctIndex: 0
+      },
+      {
+        id: 'z30', cat: '🚇 交通與基建',
+        title: '港鐵都城嘉慕列車（M-Train）',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/MTR_M-Trains.jpg?width=640',
+        origin: '46% 52%',
+        hint: '銀色不鏽鋼車身加經典紅色車頭，陪伴香港人超過四十載嘅地鐵經典列車！',
+        options: ['東鐵綫中期翻新列車', '港鐵都城嘉慕列車（M-Train）', '機場快綫列車', '輕鐵列車'],
+        correctIndex: 1
+      },
+      {
+        id: 'z31', cat: '🚇 交通與基建',
+        title: '香港綠色專線小巴',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hong_Kong_Green_Minibus.JPG?width=640',
+        origin: '52% 48%',
+        hint: '黃身綠頂 19 座小巴，有固定路線同班次，落車記得大聲叫「唔該有落」！',
+        options: ['香港紅色小巴', '復康巴士', '香港綠色專線小巴', '屋苑穿梭邨巴'],
+        correctIndex: 2
+      },
+      {
+        id: 'z32', cat: '🚇 交通與基建',
+        title: '昂坪360纜車',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ngong_Ping_Cable_Car_Tower_and_Cable_Car,_Ngong_Ping_360,_Tung_Chung_(Hong_Kong).jpg?width=640',
+        origin: '54% 44%',
+        hint: '由東涌飛越海灣同山嶺直達昂坪市集，仲有透明玻璃底「水晶車廂」可揀！',
+        options: ['海洋公園登山纜車', '太平山頂纜車', '瑞士阿爾卑斯纜車', '昂坪360纜車'],
+        correctIndex: 3
+      },
+
+      // 🏛️ 地標與自然地質 (+4)
+      {
+        id: 'z33', cat: '🏛️ 地標與自然地質',
+        title: '中環中銀大廈',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bank_of_China_Tower_(Hong_Kong).jpg?width=640',
+        origin: '50% 42%',
+        hint: '建築大師貝聿銘設計，以「節節高升」嘅竹子三角形幾何玻璃幕牆聞名維港！',
+        options: ['中環中銀大廈', '國際金融中心二期（IFC）', '環球貿易廣場（ICC）', '中環中心'],
+        correctIndex: 0
+      },
+      {
+        id: 'z34', cat: '🏛️ 地標與自然地質',
+        title: '香港太空館（波蘿包圓頂）',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hong_Kong_Space_Museum208.jpg?width=640',
+        origin: '52% 48%',
+        hint: '尖沙咀海傍標誌性半球體白色蛋形建築，內設天象廳畀大家仰望星空！',
+        options: ['香港文化中心', '香港太空館（波蘿包圓頂）', '香港藝術館', '西九戲曲中心'],
+        correctIndex: 1
+      },
+      {
+        id: 'z35', cat: '🏛️ 地標與自然地質',
+        title: '灣仔金紫荊雕塑',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Golden_Bauhinia_Square._Hong_Kong._(16034131277).jpg?width=640',
+        origin: '48% 46%',
+        hint: '矗立喺灣仔會展海濱廣場，1997 年香港回歸紀念雕塑《永遠盛開的紫荊花》！',
+        options: ['星光大道李小龍銅像', '中環和平紀念碑', '灣仔金紫荊雕塑', '尖沙咀香港電影金像獎女神像'],
+        correctIndex: 2
+      },
+      {
+        id: 'z36', cat: '🏛️ 地標與自然地質',
+        title: '中環香港摩天輪',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/The_Hong_Kong_Observation_Wheel_Day_View.jpg?width=640',
+        origin: '50% 45%',
+        hint: '高 60 米企喺中環海濱長廊，20 蚊就可以轉三個圈欣賞維港兩岸風景！',
+        options: ['海洋公園摩天巨輪', '倫敦眼摩天輪', '新加坡摩天觀景輪', '中環香港摩天輪'],
+        correctIndex: 3
+      },
+
+      // 🎭 節慶與本土文化 (+3)
+      {
+        id: 'z37', cat: '🎭 節慶與本土文化',
+        title: '香港端午龍舟競渡',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Dragon_boat_racing_in_Hong_Kong.jpg?width=640',
+        origin: '50% 54%',
+        hint: '農曆五月初五喺赤柱、沙田城門河同維港熱血開鑼，伴隨激昂鼓聲扒龍舟！',
+        options: ['香港端午龍舟競渡', '維港渡海泳', '長洲搶包山', '香港國際帆船賽'],
+        correctIndex: 0
+      },
+      {
+        id: 'z38', cat: '🎭 節慶與本土文化',
+        title: '香港傳統醒獅表演',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/06834_20091004_lion_dance_Hong_Kong_Kowloon.jpg?width=640',
+        origin: '48% 46%',
+        hint: '新舖開張同農曆新年必備助慶節目，伴隨鑼鼓聲跳上梅花樁「採青」！',
+        options: ['大坑舞火龍', '香港傳統醒獅表演', '粵劇神功戲', '元宵舞貔貅'],
+        correctIndex: 1
+      },
+      {
+        id: 'z39', cat: '🎭 節慶與本土文化',
+        title: '維多利亞公園中秋綵燈會',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mid-Autumn_Lantern_Carnival_2012,_Victoria_Park_(Hong_Kong).jpg?width=640',
+        origin: '50% 48%',
+        hint: '每年農曆八月十五晚銅鑼灣最熱鬧賞月打卡勝地，巨型傳統花燈照亮夜空！',
+        options: ['農曆年宵維園花市', '元宵燈謎晚會', '維多利亞公園中秋綵燈會', '香港繽紛冬日節'],
+        correctIndex: 2
+      },
+
+      // 🏙️ 街頭懷舊與日常 (+1)
+      {
+        id: 'z40', cat: '🏙️ 街頭懷舊與日常',
+        title: '香港傳統建築竹棚',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/2005_Hong_Kong,_bamboo_scaffolding.jpg?width=640',
+        origin: '50% 50%',
+        hint: '全球少數仍廣泛使用竹枝同尼龍篾紮起高樓棚架嘅香港獨有建築工藝！',
+        options: ['舊式唐樓鐵閘', '戲棚木板看台', '工地鋼筋支架', '香港傳統建築竹棚'],
         correctIndex: 3
       }
     ];
@@ -1531,6 +1729,7 @@
       roomPin: String(Math.floor(100000 + Math.random() * 900000)),
       requireApproval: true,
       pendingPlayers: [],  // [{ id, name, avatar, targetTeamId, requestedAt }]
+      playerTeamHistory: { byId: {}, byName: {} }, // remembers original teamId for offline reconnect
       activeView: 'lobby', // 'lobby' | 'games' | 'leaderboard'
       activeGame: null,    // null | 'charades' | 'undercover' | 'zoomin' | 'gkquiz' | 'gartic'
       teamCount: 4,
@@ -1569,7 +1768,10 @@
         wordVisible: false,
         winner: null, // 'civil' | 'spy'
         discussTime: 60,
-        discussRunning: false
+        discussRunning: false,
+        scoreBreakdown: [], // { playerId, name, avatar, teamId, role, eliminated, pts }
+        teamTotals: [],     // { teamId, name, emoji, rolePts, penaltyPts, netPts }
+        penalties: []       // { teamId, delta, at }
       },
       zoomin: {
         category: 'ALL',
@@ -2090,6 +2292,7 @@
         teamId
       };
       state.players.push(player);
+      rememberPlayerTeam(player);
       SoundFX.join();
       renderTeamsGrid();
       const team = state.teams.find(t => t.id === teamId);
@@ -2099,13 +2302,38 @@
       }
     }
 
+    function rememberPlayerTeam(player) {
+      if (!player || !player.teamId) return;
+      if (!state.playerTeamHistory) state.playerTeamHistory = { byId: {}, byName: {} };
+      const rec = { teamId: player.teamId, name: player.name, avatar: player.avatar, updatedAt: Date.now() };
+      if (player.id) state.playerTeamHistory.byId[player.id] = rec;
+      const normName = String(player.name || '').trim().toLowerCase();
+      if (normName) state.playerTeamHistory.byName[normName] = rec;
+    }
+
+    function lookupRememberedTeamId(playerId, playerName, preferredTeamId = null) {
+      const isValidTeam = (tid) => !!(tid && state.teams.some(t => t.id === tid));
+      const hist = state.playerTeamHistory || { byId: {}, byName: {} };
+      if (playerId && hist.byId[playerId] && isValidTeam(hist.byId[playerId].teamId)) {
+        return hist.byId[playerId].teamId;
+      }
+      const normName = String(playerName || '').trim().toLowerCase();
+      if (normName && hist.byName[normName] && isValidTeam(hist.byName[normName].teamId)) {
+        return hist.byName[normName].teamId;
+      }
+      if (isValidTeam(preferredTeamId)) return preferredTeamId;
+      return null;
+    }
+
     function shuffleTeamsBalanced() {
       const shuffled = [...state.players].sort(() => Math.random() - 0.5);
       shuffled.forEach((p, idx) => {
         p.teamId = state.teams[idx % state.teams.length].id;
+        rememberPlayerTeam(p);
       });
       SoundFX.click();
       renderTeamsGrid();
+      if (typeof broadcastRoomState === 'function') broadcastRoomState(true);
       showToast(`已將 ${state.players.length} 位參加者隨機平均分入 ${state.teams.length} 組！`, 'info');
     }
 
@@ -2115,14 +2343,79 @@
       const curIdx = state.teams.findIndex(t => t.id === p.teamId);
       const nextTeam = state.teams[(curIdx + 1) % state.teams.length];
       p.teamId = nextTeam.id;
+      rememberPlayerTeam(p);
       SoundFX.click();
       renderTeamsGrid();
+      if (typeof broadcastRoomState === 'function') broadcastRoomState(true);
     }
 
     function removePlayer(playerId) {
+      const target = state.players.find(p => p.id === playerId);
+      if (target) rememberPlayerTeam(target);
       state.players = state.players.filter(p => p.id !== playerId);
       state.undercover.selectedPlayerIds = state.undercover.selectedPlayerIds.filter(id => id !== playerId);
+      roleState.onlinePlayerIds.delete(playerId);
+      if (typeof sendPrivateToPlayer === 'function') {
+        sendPrivateToPlayer(playerId, { type: 'PLAYER_REMOVED', reason: '主持已將你移出房間', clearSaved: false });
+      }
       renderTeamsGrid();
+      if (typeof broadcastRoomState === 'function') broadcastRoomState(true);
+    }
+
+    function openClearAllPlayersModal() {
+      const total = state.players.length + state.pendingPlayers.length;
+      if (total === 0) {
+        showToast('目前房間內已經無任何參加者！', 'info');
+        return;
+      }
+      const sumEl = document.getElementById('clearPlayersSummary');
+      if (sumEl) {
+        sumEl.textContent = `目前共有 ${state.players.length} 位已加入參加者` +
+          (state.pendingPlayers.length ? `及 ${state.pendingPlayers.length} 位待批准申請` : '') +
+          '，確定要一鍵清空？';
+      }
+      const modal = document.getElementById('clearPlayersModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeClearAllPlayersModal() {
+      const modal = document.getElementById('clearPlayersModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function removeAllPlayers(clearHistory = true) {
+      const removedIds = [
+        ...state.players.map(p => p.id),
+        ...state.pendingPlayers.map(p => p.id)
+      ];
+      removedIds.forEach(pid => {
+        if (typeof sendPrivateToPlayer === 'function') {
+          sendPrivateToPlayer(pid, {
+            type: 'PLAYER_REMOVED',
+            reason: '主持已一鍵移除所有參加者',
+            clearSaved: !!clearHistory
+          });
+        }
+      });
+      state.players = [];
+      state.pendingPlayers = [];
+      state.undercover.selectedPlayerIds = [];
+      roleState.onlinePlayerIds.clear();
+      if (clearHistory) {
+        state.playerTeamHistory = { byId: {}, byName: {} };
+      }
+      closeClearAllPlayersModal();
+      SoundFX.wrong();
+      renderTeamsGrid();
+      if (typeof renderAdminApprovalBar === 'function') renderAdminApprovalBar();
+      if (typeof broadcastRoomState === 'function') broadcastRoomState(true);
+      showToast(clearHistory ? '🗑️ 已一鍵移除所有參加者並清除同組重連記憶！' : '🗑️ 已一鍵移除所有參加者（保留同組重連記憶）！', 'warn');
     }
 
     function renderTeamsGrid() {
@@ -2533,6 +2826,15 @@
               </label>
             </div>
 
+            <div class="bg-amber-500/15 border border-amber-400/35 rounded-2xl p-4 space-y-1.5 text-left">
+              <div class="font-black text-sm text-amber-200">🛡️ 防同組偏幫計分機制（按個人身份與存活計分）</div>
+              <div class="text-xs text-purple-100 leading-relaxed">
+                • <b>平民勝出</b>：每位存活平民 <b>+150 分</b>、已出局平民 <b>+50 分</b>（卧底／白板 0 分）<br>
+                • <b>卧底／白板勝出</b>：每位存活卧底／白板 <b>+250 分</b>、已出局卧底／白板 <b>+50 分</b>（平民 0 分）<br>
+                • <b>嚴禁放水偏幫</b>：分數按個人計入所屬組別，不再全組搭順風車；如發現暗示、洩詞或刻意放水幫同組，主持可即時對該組<b>扣 -100 分</b>！
+              </div>
+            </div>
+
             <button id="ucStartBtn" class="kahoot-btn w-full py-4 rounded-2xl bg-blue-500 hover:bg-blue-400 border-b-4 border-blue-700 text-white font-black text-lg shadow-xl">
               🃏 隨機抽詞並開始派牌！
             </button>
@@ -2563,7 +2865,6 @@
         mount.innerHTML = `
           <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto space-y-6">
             <div class="text-center space-y-1">
-              <span class="px-3 py-1 rounded-full bg-blue-500/30 border border-blue-400/40 text-xs font-black">主題：${u.pair.cat}</span>
               <h2 class="text-2xl font-black mt-2">🔒 第一階段：輪流私密睇詞</h2>
               <p class="text-sm text-purple-200">請將裝置傳畀對應同學，點自己名偷睇詞語，記住後撳「收起」交畀下一位！</p>
             </div>
@@ -2639,7 +2940,7 @@
           <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span class="text-xs font-black text-yellow-300">主題：${u.pair.cat} ｜ 場上尚餘卧底/白板：${aliveSpies} 人</span>
+                <span class="text-xs font-black text-yellow-300">場上尚餘卧底/白板：${aliveSpies} 人</span>
                 <h2 class="text-2xl font-black">🗣️ 發言與投票淘汰</h2>
               </div>
               <div class="flex items-center gap-2 bg-black/30 px-4 py-2 rounded-2xl border border-white/15">
@@ -2664,6 +2965,16 @@
                   </div>
                 `;
               }).join('')}
+            </div>
+            <div class="pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold text-amber-200">⚖️ 主持執法（如發現同組偏幫、暗示或放水，即扣 -100 分）：</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${state.teams.map(t => `
+                  <button data-uc-penalty="${t.id}" class="px-2.5 py-1.5 rounded-xl bg-rose-600/35 hover:bg-rose-600/60 border border-rose-400/40 text-xs font-black text-rose-100 transition">
+                    ${t.emoji} ${t.name} -100
+                  </button>
+                `).join('')}
+              </div>
             </div>
           </div>
         `;
@@ -2694,6 +3005,9 @@
         mount.querySelectorAll('[data-uc-vote]').forEach(btn => {
           btn.onclick = () => eliminateUndercoverPlayer(btn.dataset.ucVote);
         });
+        mount.querySelectorAll('[data-uc-penalty]').forEach(btn => {
+          btn.onclick = () => penalizeUndercoverTeam(btn.dataset.ucPenalty);
+        });
         return;
       }
 
@@ -2713,20 +3027,57 @@
               <div class="text-2xl font-black mt-1">${u.pair.spy}</div>
             </div>
           </div>
-          <div class="flex flex-wrap justify-center gap-2">
-            ${u.assignments.map(a => `
-              <span class="px-3 py-1.5 rounded-xl text-xs font-black border ${a.role === 'civil' ? 'bg-emerald-500/25 border-emerald-400/40' : 'bg-rose-500/30 border-rose-400/50'}">
-                ${a.avatar} ${a.name}：${a.role === 'spy' ? '🕵️ 卧底' : (a.role === 'blank' ? '⬜ 白板' : '😊 平民')}
-              </span>
+          <div class="space-y-3 text-left">
+            <div class="text-xs font-black text-purple-200 uppercase tracking-wider text-center">個人身份與防偏幫得分明細</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${(u.scoreBreakdown || []).map(b => {
+                const t = state.teams.find(x => x.id === b.teamId);
+                const roleLabel = b.role === 'spy' ? '🕵️ 卧底' : (b.role === 'blank' ? '⬜ 白板' : '😊 平民');
+                const statusBadge = b.eliminated ? '💀 出局' : '✅ 存活';
+                return `
+                  <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${b.pts > 0 ? 'bg-emerald-500/20 border-emerald-400/40' : 'bg-white/5 border-white/10'}">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="text-lg">${b.avatar}</span>
+                      <div class="truncate">
+                        <div class="text-xs font-black truncate">${b.name} <span class="opacity-75">${t ? t.emoji : ''}</span></div>
+                        <div class="text-[11px] text-purple-200">${roleLabel} · ${statusBadge}</div>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-black ${b.pts > 0 ? 'bg-yellow-400 text-purple-950' : 'bg-white/10 text-purple-200'}">+${b.pts} 分</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          ${(u.teamTotals && u.teamTotals.length) ? `
+            <div class="bg-black/25 border border-white/15 rounded-2xl p-4 space-y-2">
+              <div class="text-xs font-black text-yellow-300">📊 本局各組實得淨分（已自動計入大廳總分）</div>
+              <div class="flex flex-wrap justify-center gap-2">
+                ${u.teamTotals.map(tt => `
+                  <div class="px-3 py-1.5 rounded-xl border ${tt.netPts > 0 ? 'bg-emerald-500/25 border-emerald-400/40' : (tt.netPts < 0 ? 'bg-rose-600/30 border-rose-400/50' : 'bg-white/10 border-white/15')} text-xs font-black">
+                    ${tt.emoji} ${tt.name}：${tt.netPts >= 0 ? '+' : ''}${tt.netPts} 分${tt.penaltyPts < 0 ? ` <span class="text-rose-200">(含違規 ${tt.penaltyPts})</span>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+          <div class="pt-3 border-t border-white/15 flex flex-wrap items-center justify-center gap-2">
+            <span class="text-xs font-bold text-amber-200">⚖️ 揭曉後發現放水／偏幫補扣 -100 分：</span>
+            ${state.teams.map(t => `
+              <button data-uc-penalty="${t.id}" class="px-2.5 py-1 rounded-xl bg-rose-600/35 hover:bg-rose-600/60 border border-rose-400/40 text-xs font-black text-rose-100 transition">
+                ${t.emoji} ${t.name} -100
+              </button>
             `).join('')}
           </div>
-          <p class="text-xs text-purple-200">勝出陣營嘅玩家所屬組別已各獲加分！</p>
           <button id="ucRestartBtn" class="kahoot-btn px-8 py-3.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 border-b-4 border-yellow-600 text-purple-950 font-black">
             🔄 再開新一局
           </button>
         </div>
       `;
       document.getElementById('ucRestartBtn').onclick = () => { u.phase = 'setup'; renderUndercoverGame(); };
+      mount.querySelectorAll('[data-uc-penalty]').forEach(btn => {
+        btn.onclick = () => penalizeUndercoverTeam(btn.dataset.ucPenalty);
+      });
     }
 
     function startUndercoverRound() {
@@ -2755,6 +3106,10 @@
       u.phase = 'reveal';
       u.activeRevealId = null;
       u.wordVisible = false;
+      u.winner = null;
+      u.scoreBreakdown = [];
+      u.teamTotals = [];
+      u.penalties = [];
       SoundFX.click();
       renderUndercoverGame();
     }
@@ -2782,20 +3137,77 @@
       if (aliveSpies === 0) {
         u.winner = 'civil';
         u.phase = 'result';
-        const winTeamIds = [...new Set(u.assignments.filter(a => a.role === 'civil').map(a => a.teamId))];
-        winTeamIds.forEach(tid => addSessionScore(tid, 200, '誰是卧底平民勝出'));
-        commitGameSessionToLobby('誰是卧底', true);
+        finalizeUndercoverScoring('civil');
         SoundFX.fanfare();
         fireConfetti();
       } else if (aliveSpies >= aliveCivils || (aliveSpies + aliveCivils <= 2)) {
         u.winner = 'spy';
         u.phase = 'result';
-        const winTeamIds = [...new Set(u.assignments.filter(a => a.role !== 'civil').map(a => a.teamId))];
-        winTeamIds.forEach(tid => addSessionScore(tid, 300, '誰是卧底卧底勝出'));
-        commitGameSessionToLobby('誰是卧底', true);
+        finalizeUndercoverScoring('spy');
         SoundFX.fanfare();
         fireConfetti();
       }
+      renderUndercoverGame();
+    }
+
+    function computeUndercoverTeamTotals() {
+      const u = state.undercover;
+      const roleMap = {};
+      (u.scoreBreakdown || []).forEach(b => {
+        if (!b.teamId) return;
+        roleMap[b.teamId] = (roleMap[b.teamId] || 0) + b.pts;
+      });
+      const penMap = {};
+      (u.penalties || []).forEach(p => {
+        if (!p.teamId) return;
+        penMap[p.teamId] = (penMap[p.teamId] || 0) + p.delta;
+      });
+      const involvedTeamIds = new Set([...Object.keys(roleMap), ...Object.keys(penMap)]);
+      u.teamTotals = state.teams
+        .filter(t => involvedTeamIds.has(t.id))
+        .map(t => {
+          const rolePts = roleMap[t.id] || 0;
+          const penaltyPts = penMap[t.id] || 0;
+          return { teamId: t.id, name: t.name, emoji: t.emoji, rolePts, penaltyPts, netPts: rolePts + penaltyPts };
+        });
+    }
+
+    function finalizeUndercoverScoring(winner) {
+      const u = state.undercover;
+      u.scoreBreakdown = u.assignments.map(a => {
+        let pts = 0;
+        if (winner === 'civil' && a.role === 'civil') {
+          pts = a.eliminated ? 50 : 150;
+        } else if (winner === 'spy' && a.role !== 'civil') {
+          pts = a.eliminated ? 50 : 250;
+        }
+        return {
+          playerId: a.playerId,
+          name: a.name,
+          avatar: a.avatar,
+          teamId: a.teamId,
+          role: a.role,
+          eliminated: a.eliminated,
+          pts
+        };
+      });
+      computeUndercoverTeamTotals();
+      const label = winner === 'civil' ? '誰是卧底（平民個人存活計分）' : '誰是卧底（卧底個人存活計分）';
+      u.teamTotals.forEach(tt => {
+        if (tt.rolePts > 0) addSessionScore(tt.teamId, tt.rolePts, label);
+      });
+      commitGameSessionToLobby('誰是卧底', true);
+      if (typeof broadcastRoomState === 'function') broadcastRoomState(true);
+    }
+
+    function penalizeUndercoverTeam(teamId) {
+      const u = state.undercover;
+      u.penalties = u.penalties || [];
+      u.penalties.push({ teamId, delta: -100, at: Date.now() });
+      addTeamScore(teamId, -100, '誰是卧底偏幫／放水違規扣分');
+      if (u.phase === 'result') computeUndercoverTeamTotals();
+      SoundFX.wrong();
+      if (typeof broadcastRoomState === 'function') broadcastRoomState(true);
       renderUndercoverGame();
     }
 
@@ -2811,12 +3223,50 @@
       return cat === 'ALL' ? ZOOMIN_ITEMS : ZOOMIN_ITEMS.filter(x => x.cat === cat);
     }
 
+    const _zoomPreloadCache = new Set();
+    function preloadZoomInImages(pool, startIdx) {
+      if (!pool || !pool.length) return;
+      for (let offset = 1; offset <= 2; offset++) {
+        const nextItem = pool[(startIdx + offset) % pool.length];
+        if (nextItem && nextItem.img && !_zoomPreloadCache.has(nextItem.img)) {
+          _zoomPreloadCache.add(nextItem.img);
+          try {
+            const pre = new Image();
+            pre.referrerPolicy = 'no-referrer';
+            pre.src = nextItem.img;
+          } catch (_) {}
+        }
+      }
+    }
+
+    function getShuffledZoomItem(item) {
+      const z = state.zoomin;
+      if (!z.shuffledForId || z.shuffledForId !== item.id || !Array.isArray(z.shuffledOptions)) {
+        const pairs = item.options.map((text, origIdx) => ({ text, isCorrect: origIdx === item.correctIndex }));
+        for (let i = pairs.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+        }
+        z.shuffledForId = item.id;
+        z.shuffledOptions = pairs.map(p => p.text);
+        z.shuffledCorrectIndex = pairs.findIndex(p => p.isCorrect);
+      }
+      return {
+        ...item,
+        options: z.shuffledOptions,
+        correctIndex: z.shuffledCorrectIndex
+      };
+    }
+
     function resetZoomInQuestionState() {
       const z = state.zoomin;
       z.zoomLevel = 0;
       z.showHint = false;
       z.answered = false;
       z.wrongOptions = [];
+      z.shuffledForId = null;
+      z.shuffledOptions = null;
+      z.shuffledCorrectIndex = null;
       z.questionStartedAt = Date.now();
       z.submissions = {};
       z.lockedWrongTeams = [];
@@ -2829,8 +3279,9 @@
       const z = state.zoomin;
       if (z.answered) return;
       const pool = getZoomInPool();
-      const item = pool[z.index % pool.length];
-      if (!item) return;
+      const rawItem = pool[z.index % pool.length];
+      if (!rawItem) return;
+      const item = getShuffledZoomItem(rawItem);
       if (z.lockedWrongTeams.includes(teamId)) return;
 
       const currentPts = Math.max(100, ZOOM_POINTS[z.zoomLevel]);
@@ -2899,7 +3350,8 @@
       const z = state.zoomin;
       const pool = getZoomInPool();
       if (z.index >= pool.length) z.index = 0;
-      const item = pool[z.index];
+      const item = getShuffledZoomItem(pool[z.index]);
+      preloadZoomInImages(pool, z.index);
       const zCats = ['ALL', '🍜 美食與飲品', '🚇 交通與基建', '🏛️ 地標與自然地質', '🎭 節慶與本土文化', '🏙️ 街頭懷舊與日常'];
       const scale = z.answered ? 1.0 : ZOOM_SCALES[z.zoomLevel];
       const currentPts = ZOOM_POINTS[z.zoomLevel];
@@ -2930,7 +3382,7 @@
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <select id="zCatFilter" class="flex-1 px-3 py-2 rounded-xl bg-white/15 border border-white/20 text-white font-bold text-xs sm:text-sm focus:outline-none">
-                  ${zCats.map(c => `<option value="${c}" ${c === z.category ? 'selected' : ''} class="text-slate-900">${c === 'ALL' ? '🌟 全部香港範疇（24 題）' : c}</option>`).join('')}
+                  ${zCats.map(c => `<option value="${c}" ${c === z.category ? 'selected' : ''} class="text-slate-900">${c === 'ALL' ? '🌟 全部香港範疇（40 題）' : c}</option>`).join('')}
                 </select>
                 <button id="zRandomBtn" class="kahoot-btn px-3 py-2 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-400 border-b-4 border-fuchsia-700 text-xs font-black shrink-0">
                   🎲 隨機抽題
@@ -4709,6 +5161,12 @@
       // Team count & shuffle
       document.getElementById('teamCountSelect').addEventListener('change', e => syncTeamCount(Number(e.target.value)));
       document.getElementById('shuffleTeamsBtn').addEventListener('click', shuffleTeamsBalanced);
+      document.getElementById('clearAllPlayersBtn').addEventListener('click', openClearAllPlayersModal);
+      document.getElementById('cancelClearPlayersBtn').addEventListener('click', closeClearAllPlayersModal);
+      document.getElementById('confirmClearPlayersBtn').addEventListener('click', () => {
+        const clearHist = document.getElementById('clearTeamHistoryToggle').checked;
+        removeAllPlayers(clearHist);
+      });
 
 
 
@@ -4890,19 +5348,21 @@
         const u = state.undercover;
         snap.gameData = {
           phase: u.phase,
-          cat: u.pair ? u.pair.cat : '',
+          cat: '',
           winner: u.winner,
           civilWord: u.phase === 'result' && u.pair ? u.pair.civil : null,
           spyWord: u.phase === 'result' && u.pair ? u.pair.spy : null,
           assignments: u.assignments.map(a => ({
             playerId: a.playerId, name: a.name, avatar: a.avatar,
             role: a.role, word: a.word, eliminated: a.eliminated
-          }))
+          })),
+          scoreBreakdown: u.phase === 'result' ? (u.scoreBreakdown || []) : [],
+          teamTotals: u.phase === 'result' ? (u.teamTotals || []) : []
         };
       } else if (state.activeView === 'games' && state.activeGame === 'zoomin') {
         const z = state.zoomin;
         const pool = getZoomInPool();
-        const item = pool[z.index % pool.length];
+        const item = getShuffledZoomItem(pool[z.index % pool.length]);
         snap.gameData = {
           key: `zoomin-${item.id}`,
           index: z.index % pool.length, total: pool.length,
@@ -5112,7 +5572,7 @@
                   <span class="text-2xl">${p.avatar}</span>
                   <div class="min-w-0">
                     <div class="font-black text-sm text-white truncate">${escapeHtml(p.name)}</div>
-                    <div class="text-[11px] text-emerald-300 font-bold">📱 已連線，等待批准</div>
+                    <div class="text-[11px] text-emerald-300 font-bold">${p.rejoinTeamLabel ? `🔄 離線重連（原屬 ${p.rejoinTeamLabel}）` : '📱 已連線，等待批准'}</div>
                   </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
@@ -5171,6 +5631,7 @@
         };
         state.players.push(playerObj);
       }
+      rememberPlayerTeam(playerObj);
       roleState.onlinePlayerIds.add(playerObj.id);
       const snap = buildRoomSnapshot(playerObj.id, false);
       sendPrivateToPlayer(playerObj.id, { type: 'JOIN_APPROVED', player: playerObj, snapshot: snap });
@@ -5222,7 +5683,7 @@
           clean: true,
           connectTimeout: 2600,
           reconnectPeriod: 1200,
-          keepalive: 20
+          keepalive: 45
         });
         roleState.mqttClient = client;
 
@@ -5271,41 +5732,76 @@
       if (!msg || typeof msg !== 'object') return;
       if ((msg.type === 'JOIN_REQUEST' || msg.type === 'PLAYER_JOIN') && msg.player) {
         const pId = msg.player.id || ('p_' + Date.now());
-        const pName = String(msg.player.name || '同學').slice(0, 14);
+        const pName = String(msg.player.name || '同學').trim().slice(0, 14) || '同學';
+        const normName = pName.toLowerCase();
         const pAvatar = msg.player.avatar || '😎';
+        const preferredTeamId = msg.player.preferredTeamId || null;
 
-        // Already approved? Immediately send approval + snapshot!
-        const existing = state.players.find(p => p.id === pId);
+        // Already in room (same ID or same name after offline/refresh)? Reconnect directly into the exact same team!
+        const existing = state.players.find(p => p.id === pId || String(p.name || '').trim().toLowerCase() === normName);
         if (existing) {
+          const oldId = existing.id;
+          if (oldId !== pId) {
+            existing.id = pId;
+            roleState.onlinePlayerIds.delete(oldId);
+            if (state.undercover && Array.isArray(state.undercover.selectedPlayerIds)) {
+              state.undercover.selectedPlayerIds = state.undercover.selectedPlayerIds.map(id => id === oldId ? pId : id);
+            }
+            if (state.undercover && Array.isArray(state.undercover.assignments)) {
+              state.undercover.assignments.forEach(a => { if (a.playerId === oldId) a.playerId = pId; });
+            }
+            if (state.gartic && Array.isArray(state.gartic.chains)) {
+              state.gartic.chains.forEach(c => {
+                if (c.steps) c.steps.forEach(s => { if (s.playerId === oldId) s.playerId = pId; });
+              });
+            }
+          }
+          existing.avatar = pAvatar || existing.avatar;
+          rememberPlayerTeam(existing);
           roleState.onlinePlayerIds.add(existing.id);
+          const t = state.teams.find(x => x.id === existing.teamId);
           const snap = buildRoomSnapshot(existing.id, false);
-          sendPrivateToPlayer(existing.id, { type: 'JOIN_APPROVED', player: existing, snapshot: snap });
-          broadcastRoomState();
+          sendPrivateToPlayer(existing.id, { type: 'JOIN_APPROVED', player: existing, snapshot: snap, rejoined: true });
+          if (oldId !== pId) {
+            if (state.activeView === 'lobby') renderTeamsGrid();
+            showToast(`🔄 ${existing.avatar} ${existing.name} 已離線重連並返回原組（${t ? t.emoji + ' ' + t.name : ''}）！`, 'info');
+          }
+          broadcastRoomState(true);
           return;
         }
 
-        // If Admin approval is required, add to pending list & notify Admin!
+        // Check if this player previously belonged to a team in this room
+        const rememberedTeamId = lookupRememberedTeamId(pId, pName, preferredTeamId);
+        const rememberedTeam = rememberedTeamId ? state.teams.find(x => x.id === rememberedTeamId) : null;
+
+        // If Admin approval is required, add to pending list & notify Admin (pre-selected to original team!)
         if (state.requireApproval) {
-          let pending = state.pendingPlayers.find(p => p.id === pId);
+          let pending = state.pendingPlayers.find(p => p.id === pId || String(p.name || '').trim().toLowerCase() === normName);
           if (!pending) {
             pending = {
               id: pId,
               name: pName,
               avatar: pAvatar,
-              targetTeamId: getLeastPopulatedTeamId(),
+              targetTeamId: rememberedTeamId || getLeastPopulatedTeamId(),
+              rejoinTeamLabel: rememberedTeam ? `${rememberedTeam.emoji} ${rememberedTeam.name}` : '',
               requestedAt: Date.now()
             };
             state.pendingPlayers.push(pending);
             SoundFX.join();
-            showToast(`🔔 新玩家申請加入：${pAvatar} ${pName}，請按批准！`, 'info');
+            showToast(rememberedTeam
+              ? `🔄 ${pAvatar} ${pName} 申請重連返回 ${rememberedTeam.name}，請按批准！`
+              : `🔔 新玩家申請加入：${pAvatar} ${pName}，請按批准！`, 'info');
             renderAdminApprovalBar();
+          } else {
+            pending.id = pId;
           }
           sendPrivateToPlayer(pId, { type: 'JOIN_PENDING', pin: state.roomPin });
         } else {
-          // Auto-approve mode
-          const teamId = getLeastPopulatedTeamId();
+          // Auto-approve mode: restore remembered team if available
+          const teamId = rememberedTeamId || getLeastPopulatedTeamId();
           const playerObj = { id: pId, name: pName, avatar: pAvatar, teamId };
           state.players.push(playerObj);
+          rememberPlayerTeam(playerObj);
           roleState.onlinePlayerIds.add(playerObj.id);
           SoundFX.join();
           if (state.activeView === 'lobby') renderTeamsGrid();
@@ -5314,10 +5810,12 @@
             renderGarticGame();
           }
           const t = state.teams.find(x => x.id === teamId);
-          showToast(`📱 ${playerObj.avatar} ${playerObj.name} 已加入（${t ? t.name : ''}）`, 'success');
+          showToast(rememberedTeam
+            ? `🔄 ${playerObj.avatar} ${playerObj.name} 已重連返回原組（${t ? t.name : ''}）`
+            : `📱 ${playerObj.avatar} ${playerObj.name} 已加入（${t ? t.name : ''}）`, 'success');
           const snap = buildRoomSnapshot(playerObj.id, false);
-          sendPrivateToPlayer(playerObj.id, { type: 'JOIN_APPROVED', player: playerObj, snapshot: snap });
-          broadcastRoomState();
+          sendPrivateToPlayer(playerObj.id, { type: 'JOIN_APPROVED', player: playerObj, snapshot: snap, rejoined: !!rememberedTeam });
+          broadcastRoomState(true);
         }
       } else if (msg.type === 'REQUEST_STATE') {
         broadcastRoomState();
@@ -5422,6 +5920,30 @@
       };
     }
 
+    function saveParticipantSession(pin, data) {
+      if (!pin || !data) return;
+      try {
+        localStorage.setItem('hk_partyhub_p_session_' + pin, JSON.stringify({ ...data, pin, savedAt: Date.now() }));
+      } catch (_) {}
+    }
+
+    function loadParticipantSession(pin) {
+      if (!pin) return null;
+      try {
+        const raw = localStorage.getItem('hk_partyhub_p_session_' + pin);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.name) return null;
+        if (parsed.savedAt && Date.now() - parsed.savedAt > 12 * 60 * 60 * 1000) return null;
+        return parsed;
+      } catch (_) { return null; }
+    }
+
+    function clearParticipantSession(pin) {
+      if (!pin) return;
+      try { localStorage.removeItem('hk_partyhub_p_session_' + pin); } catch (_) {}
+    }
+
     function handleParticipantIncoming(msg) {
       if (!msg || typeof msg !== 'object') return;
       if (msg.type === 'JOIN_PENDING') {
@@ -5441,10 +5963,36 @@
           roleState.joinRetryTimer = null;
         }
         roleState.joinStatus = 'approved';
-        if (msg.player && roleState.me) roleState.me.teamId = msg.player.teamId;
+        if (msg.player && roleState.me) {
+          roleState.me.id = msg.player.id || roleState.me.id;
+          roleState.me.teamId = msg.player.teamId;
+          saveParticipantSession(roleState.me.pin, {
+            id: roleState.me.id,
+            name: roleState.me.name,
+            avatar: roleState.me.avatar,
+            teamId: roleState.me.teamId,
+            brokerIdx: roleState.me.brokerIdx || 0
+          });
+        }
+        if (msg.rejoined) {
+          showToast('🔄 已自動重連並返回你原本嘅組別！', 'success');
+        }
         SoundFX.correct();
         if (msg.snapshot) applyRemoteSnapshot(msg.snapshot);
         else renderParticipantView();
+      } else if (msg.type === 'PLAYER_REMOVED') {
+        if (roleState.joinRetryTimer) {
+          clearInterval(roleState.joinRetryTimer);
+          roleState.joinRetryTimer = null;
+        }
+        if (roleState.mqttClient) { try { roleState.mqttClient.end(true); } catch (_) {} roleState.mqttClient = null; }
+        const lastPin = roleState.me ? roleState.me.pin : '';
+        if (msg.clearSaved && lastPin) clearParticipantSession(lastPin);
+        roleState.me = null;
+        roleState.remoteSnapshot = null;
+        roleState.joinStatus = 'idle';
+        showToast(`ℹ️ ${msg.reason || '主持已將你移出房間'}`, 'warn');
+        openParticipantGate(lastPin);
       } else if (msg.type === 'JOIN_REJECTED') {
         if (roleState.joinRetryTimer) {
           clearInterval(roleState.joinRetryTimer);
@@ -5483,7 +6031,18 @@
       roleState.remoteSnapshot = snap;
       if (roleState.me && snap.players) {
         const syncedMe = snap.players.find(p => p.id === roleState.me.id || p.name === roleState.me.name);
-        if (syncedMe) roleState.me.teamId = syncedMe.teamId;
+        if (syncedMe && roleState.me.teamId !== syncedMe.teamId) {
+          roleState.me.teamId = syncedMe.teamId;
+          if (roleState.role === 'participant') {
+            saveParticipantSession(roleState.me.pin, {
+              id: roleState.me.id,
+              name: roleState.me.name,
+              avatar: roleState.me.avatar,
+              teamId: roleState.me.teamId,
+              brokerIdx: roleState.me.brokerIdx || 0
+            });
+          }
+        }
       }
       renderParticipantView();
     }
@@ -5495,8 +6054,16 @@
       const tried = triedBrokers ? new Set(triedBrokers) : new Set();
       tried.add(brokerIndex);
 
-      const myId = (roleState.me && roleState.me.id) ? roleState.me.id : ('qr_' + Date.now() + '_' + Math.floor(Math.random() * 9999));
-      roleState.me = { id: myId, pin, name, avatar, teamId: null, brokerIdx: brokerIndex };
+      const savedSess = loadParticipantSession(pin);
+      const isSameSavedPlayer = !!(savedSess && String(savedSess.name || '').trim().toLowerCase() === String(name || '').trim().toLowerCase());
+      const myId = (roleState.me && roleState.me.id)
+        ? roleState.me.id
+        : (isSameSavedPlayer && savedSess.id ? savedSess.id : ('qr_' + Date.now() + '_' + Math.floor(Math.random() * 9999)));
+      const preferredTeamId = (roleState.me && roleState.me.teamId)
+        ? roleState.me.teamId
+        : (isSameSavedPlayer && savedSess.teamId ? savedSess.teamId : null);
+      roleState.me = { id: myId, pin, name, avatar, teamId: preferredTeamId, brokerIdx: brokerIndex };
+      saveParticipantSession(pin, { id: myId, name, avatar, teamId: preferredTeamId, brokerIdx: brokerIndex });
       roleState.role = 'participant';
       roleState.remoteSnapshot = null;
       roleState.joinStatus = 'connecting';
@@ -5515,7 +6082,7 @@
 
       renderParticipantView();
 
-      const joinPayload = { type: 'JOIN_REQUEST', pin, player: { id: myId, name, avatar } };
+      const joinPayload = { type: 'JOIN_REQUEST', pin, player: { id: myId, name, avatar, preferredTeamId } };
 
       const sendJoinEverywhere = () => {
         publishMqtt(mqttTopic(pin, 'to-host'), joinPayload, { qos: 1 });
@@ -5551,7 +6118,7 @@
             clean: true,
             connectTimeout: 2600,
             reconnectPeriod: 1200,
-            keepalive: 20
+            keepalive: 45
           });
           roleState.mqttClient = client;
 
@@ -5584,6 +6151,20 @@
               }
               handleParticipantIncoming(msg);
             } catch (_) {}
+          });
+
+          client.on('reconnect', () => {
+            const b = document.getElementById('pTopSyncBadge');
+            if (b && roleState.joinStatus === 'approved') {
+              b.textContent = '🟡 網絡波動，正在自動重連…';
+            }
+          });
+
+          client.on('offline', () => {
+            const b = document.getElementById('pTopSyncBadge');
+            if (b && roleState.joinStatus === 'approved') {
+              b.textContent = '🟡 暫時斷線，自動重連中…';
+            }
           });
 
           client.on('error', () => {
@@ -5624,7 +6205,22 @@
           publishMqtt(mqttTopic(roleState.me.pin, 'to-host'), {
             type: 'JOIN_REQUEST',
             pin: roleState.me.pin,
-            player: { id: roleState.me.id, name: roleState.me.name, avatar: roleState.me.avatar }
+            player: { id: roleState.me.id, name: roleState.me.name, avatar: roleState.me.avatar, preferredTeamId: roleState.me.teamId || null }
+          }, { qos: 1 });
+        }
+      }
+    });
+
+    // Auto-rejoin same team immediately when phone network comes back online
+    window.addEventListener('online', () => {
+      if (roleState.role === 'participant' && roleState.me) {
+        if (!roleState.mqttClient || !roleState.mqttClient.connected) {
+          connectAsParticipant(roleState.me.pin, roleState.me.name, roleState.me.avatar, roleState.me.brokerIdx || 0);
+        } else {
+          publishMqtt(mqttTopic(roleState.me.pin, 'to-host'), {
+            type: 'JOIN_REQUEST',
+            pin: roleState.me.pin,
+            player: { id: roleState.me.id, name: roleState.me.name, avatar: roleState.me.avatar, preferredTeamId: roleState.me.teamId || null }
           }, { qos: 1 });
         }
       }
@@ -5899,7 +6495,7 @@
         stage.innerHTML = `
           <div class="glass-card rounded-3xl p-6 text-center space-y-4">
             <div class="text-4xl">🕵️</div>
-            <h2 class="text-2xl font-black">誰是卧底 ${gd.cat ? `· ${gd.cat}` : ''}</h2>
+            <h2 class="text-2xl font-black">誰是卧底</h2>
             ${gd.phase === 'setup' ? `<p class="text-sm text-purple-200">等待 Admin 主持派牌中…</p>` : ''}
             ${(gd.phase === 'reveal' || gd.phase === 'vote') && myCard ? `
               <div class="rounded-2xl bg-purple-950/80 border-2 border-yellow-400/70 p-5 space-y-3">
@@ -5913,12 +6509,21 @@
                 ${myCard.eliminated ? '<div class="text-xs font-black text-rose-300">⚠️ 你已被投票淘汰</div>' : ''}
               </div>
             ` : (gd.phase === 'reveal' || gd.phase === 'vote') ? `<p class="text-sm text-purple-200">今局未抽中你上陣，一齊觀戰捉卧底！</p>` : ''}
-            ${gd.phase === 'result' ? `
-              <div class="space-y-3">
-                <div class="text-2xl font-black text-yellow-300">${gd.winner === 'civil' ? '🎉 平民勝出！' : '🕵️ 卧底勝出！'}</div>
-                <div class="text-sm font-bold">平民詞：${gd.civilWord} ｜ 卧底詞：${gd.spyWord}</div>
-              </div>
-            ` : ''}
+            ${gd.phase === 'result' ? (() => {
+              const myScore = (gd.scoreBreakdown || []).find(b => me && (b.playerId === me.id || b.name === me.name));
+              return `
+                <div class="space-y-3">
+                  <div class="text-2xl font-black text-yellow-300">${gd.winner === 'civil' ? '🎉 平民勝出！' : '🕵️ 卧底勝出！'}</div>
+                  <div class="text-sm font-bold">平民詞：${gd.civilWord} ｜ 卧底詞：${gd.spyWord}</div>
+                  ${myScore ? `<div class="inline-block px-4 py-1.5 rounded-full bg-yellow-400 text-purple-950 text-xs font-black">你本局個人得分：+${myScore.pts} 分（${myScore.eliminated ? '已出局' : '存活'}）</div>` : ''}
+                  ${(gd.teamTotals && gd.teamTotals.length) ? `
+                    <div class="flex flex-wrap justify-center gap-1.5 pt-1">
+                      ${gd.teamTotals.map(tt => `<span class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-[11px] font-bold">${tt.emoji} ${tt.name}：${tt.netPts >= 0 ? '+' : ''}${tt.netPts} 分</span>`).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            })() : ''}
           </div>
         `;
         const btn = document.getElementById('pToggleUcWordBtn');
@@ -5933,40 +6538,59 @@
         const lockKey = `${gd.key}-r${gd.reboundRound || 0}`;
         const locked = gd.answered || isMyTeamLocked || roleState.mySubmittedKey === lockKey;
         const winTeam = gd.winnerInfo ? (snap.teams || []).find(t => t.id === gd.winnerInfo.teamId) : null;
-        stage.innerHTML = `
-          <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3.5">
-            <div class="flex items-center justify-between text-xs font-black">
-              <span class="px-2.5 py-1 rounded-full bg-amber-400 text-purple-950">局部放大鏡 ${gd.index + 1}/${gd.total}</span>
-              <span class="text-yellow-300">🔍 ${gd.zoomLabel}</span>
+
+        const metaHtml = `
+          ${gd.hint ? `<div class="p-3 rounded-xl bg-yellow-400/20 text-xs font-bold text-yellow-200">💡 ${gd.hint}</div>` : ''}
+          ${!gd.answered && isMyTeamLocked ? `<div class="p-3 rounded-2xl bg-rose-600/80 border border-rose-300/50 text-center text-xs font-black">❌ 本組今題已答錯，交由其他組🔥補答！</div>` : ''}
+          ${!gd.answered && !isMyTeamLocked && (gd.reboundRound || 0) > 0 ? `<div class="p-3 rounded-2xl bg-amber-400 text-purple-950 text-center text-xs font-black animate-pulse">🔥 補答機會！有組別答錯，快啲搶先補答！</div>` : ''}
+          ${gd.answered ? `
+            <div class="p-3 rounded-2xl bg-emerald-600 text-center font-black space-y-1">
+              <div>🎉 正確答案：${gd.title}</div>
+              ${gd.winnerInfo && winTeam ? `<div class="text-xs text-yellow-200">🏆 ${winTeam.emoji} ${winTeam.name}（${escapeHtml(gd.winnerInfo.playerName)}）最快答中 +${gd.winnerInfo.pts} 分</div>` : ''}
             </div>
-            <div class="zoom-viewport relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-slate-900 border-2 border-white/20">
-              <img src="${gd.img}" alt="局部放大鏡" referrerpolicy="no-referrer" class="w-full h-full object-cover" style="transform:scale(${gd.scale});transform-origin:${gd.origin};" />
-            </div>
-            ${gd.hint ? `<div class="p-3 rounded-xl bg-yellow-400/20 text-xs font-bold text-yellow-200">💡 ${gd.hint}</div>` : ''}
-            ${!gd.answered && isMyTeamLocked ? `<div class="p-3 rounded-2xl bg-rose-600/80 border border-rose-300/50 text-center text-xs font-black">❌ 本組今題已答錯，交由其他組🔥補答！</div>` : ''}
-            ${!gd.answered && !isMyTeamLocked && (gd.reboundRound || 0) > 0 ? `<div class="p-3 rounded-2xl bg-amber-400 text-purple-950 text-center text-xs font-black animate-pulse">🔥 補答機會！有組別答錯，快啲搶先補答！</div>` : ''}
-            ${gd.answered ? `
-              <div class="p-3 rounded-2xl bg-emerald-600 text-center font-black space-y-1">
-                <div>🎉 正確答案：${gd.title}</div>
-                ${gd.winnerInfo && winTeam ? `<div class="text-xs text-yellow-200">🏆 ${winTeam.emoji} ${winTeam.name}（${escapeHtml(gd.winnerInfo.playerName)}）最快答中 +${gd.winnerInfo.pts} 分</div>` : ''}
-              </div>
-            ` : ''}
-            <div class="grid grid-cols-1 gap-2.5">
-              ${gd.options.map((opt, idx) => {
-                const picked = roleState.mySubmittedKey === lockKey && roleState.mySubmittedChoice === idx;
-                const isWrongElim = (gd.wrongOptions || []).includes(idx);
-                const isRight = gd.answered && idx === gd.correctIndex;
-                const btnDisabled = locked || isWrongElim;
-                return `
-                  <button data-p-ans="${idx}" ${btnDisabled ? 'disabled' : ''} class="kahoot-btn tap-target py-3.5 px-4 rounded-2xl border-b-4 text-left font-black text-sm flex items-center justify-between ${colors[idx]} ${picked ? 'ring-4 ring-white' : ''} ${isWrongElim ? 'opacity-25 line-through' : (btnDisabled && !picked && !isRight ? 'opacity-40' : '')}">
-                    <span>${['A', 'B', 'C', 'D'][idx]}. ${opt}</span>
-                    ${isRight ? '<span>✅</span>' : (isWrongElim ? '<span>❌</span>' : (picked ? '<span>👆 已搶答</span>' : ''))}
-                  </button>
-                `;
-              }).join('')}
-            </div>
+          ` : ''}
+          <div class="grid grid-cols-1 gap-2.5">
+            ${gd.options.map((opt, idx) => {
+              const picked = roleState.mySubmittedKey === lockKey && roleState.mySubmittedChoice === idx;
+              const isWrongElim = (gd.wrongOptions || []).includes(idx);
+              const isRight = gd.answered && idx === gd.correctIndex;
+              const btnDisabled = locked || isWrongElim;
+              return `
+                <button data-p-ans="${idx}" ${btnDisabled ? 'disabled' : ''} class="kahoot-btn tap-target py-3.5 px-4 rounded-2xl border-b-4 text-left font-black text-sm flex items-center justify-between ${colors[idx]} ${picked ? 'ring-4 ring-white' : ''} ${isWrongElim ? 'opacity-25 line-through' : (btnDisabled && !picked && !isRight ? 'opacity-40' : '')}">
+                  <span>${['A', 'B', 'C', 'D'][idx]}. ${opt}</span>
+                  ${isRight ? '<span>✅</span>' : (isWrongElim ? '<span>❌</span>' : (picked ? '<span>👆 已搶答</span>' : ''))}
+                </button>
+              `;
+            }).join('')}
           </div>
         `;
+
+        // Reuse existing <img> node when staying on the same question so zoom/hint/rebound never reloads the image or stalls Safari!
+        const existingCard = document.getElementById('pZoomStageCard');
+        if (existingCard && existingCard.dataset.zKey === gd.key) {
+          const zLabelEl = document.getElementById('pZoomLabel');
+          const zImgEl = document.getElementById('pZoomImg');
+          const zControlsEl = document.getElementById('pZoomControls');
+          if (zLabelEl) zLabelEl.textContent = `🔍 ${gd.zoomLabel}`;
+          if (zImgEl) {
+            zImgEl.style.transform = `scale(${gd.scale})`;
+            zImgEl.style.transformOrigin = gd.origin;
+          }
+          if (zControlsEl) zControlsEl.innerHTML = metaHtml;
+        } else {
+          stage.innerHTML = `
+            <div id="pZoomStageCard" data-z-key="${gd.key}" class="glass-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+              <div class="flex items-center justify-between text-xs font-black">
+                <span class="px-2.5 py-1 rounded-full bg-amber-400 text-purple-950">局部放大鏡 ${gd.index + 1}/${gd.total}</span>
+                <span id="pZoomLabel" class="text-yellow-300">🔍 ${gd.zoomLabel}</span>
+              </div>
+              <div class="zoom-viewport relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-slate-900 border-2 border-white/20">
+                <img id="pZoomImg" src="${gd.img}" alt="局部放大鏡" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover" style="transform:scale(${gd.scale});transform-origin:${gd.origin};" />
+              </div>
+              <div id="pZoomControls" class="space-y-3">${metaHtml}</div>
+            </div>
+          `;
+        }
         stage.querySelectorAll('[data-p-ans]').forEach(b => {
           b.onclick = () => sendParticipantAnswer(Number(b.dataset.pAns), gd.key, lockKey);
         });
@@ -6291,6 +6915,33 @@
         pinInput.classList.remove('opacity-90');
       }
 
+      const rejoinBanner = document.getElementById('qrRejoinBanner');
+      const savedSess = prefillPin ? loadParticipantSession(prefillPin) : null;
+      if (savedSess) {
+        const nameInput = document.getElementById('qrNameInput');
+        if (nameInput && !nameInput.value.trim()) nameInput.value = savedSess.name;
+        if (savedSess.avatar && AVATARS.includes(savedSess.avatar)) roleState.qrAvatar = savedSess.avatar;
+        if (rejoinBanner) {
+          rejoinBanner.classList.remove('hidden');
+          document.getElementById('qrRejoinAvatar').textContent = savedSess.avatar || '😎';
+          document.getElementById('qrRejoinInfo').textContent = `${savedSess.name} · 點擊即返原組繼續玩`;
+          document.getElementById('qrQuickRejoinBtn').onclick = () => {
+            SoundFX.join();
+            roleState.me = {
+              id: savedSess.id,
+              pin: prefillPin,
+              name: savedSess.name,
+              avatar: savedSess.avatar || roleState.qrAvatar,
+              teamId: savedSess.teamId || null,
+              brokerIdx: savedSess.brokerIdx ?? (roleState.brokerIdx || 0)
+            };
+            connectAsParticipant(prefillPin, savedSess.name, savedSess.avatar || roleState.qrAvatar, roleState.me.brokerIdx);
+          };
+        }
+      } else if (rejoinBanner) {
+        rejoinBanner.classList.add('hidden');
+      }
+
       const ap = document.getElementById('qrAvatarPicker');
       ap.innerHTML = AVATARS.map(av => `
         <button type="button" data-qr-av="${av}" class="h-10 rounded-xl text-xl flex items-center justify-center border transition ${av === roleState.qrAvatar ? 'bg-emerald-400 border-emerald-200 scale-105' : 'bg-white/10 border-white/15'}">${av}</button>
@@ -6365,7 +7016,8 @@
           document.getElementById('adminShell').classList.remove('hidden');
           return;
         }
-        if (roleState.peer) { try { roleState.peer.destroy(); } catch (_) {} roleState.peer = null; }
+        if (roleState.joinRetryTimer) { clearInterval(roleState.joinRetryTimer); roleState.joinRetryTimer = null; }
+        if (roleState.mqttClient) { try { roleState.mqttClient.end(true); } catch (_) {} roleState.mqttClient = null; }
         const lastPin = roleState.me ? roleState.me.pin : '';
         roleState.me = null;
         openParticipantGate(lastPin);
