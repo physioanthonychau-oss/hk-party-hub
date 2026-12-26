@@ -3486,7 +3486,25 @@
         showToast('呢個分類冇符合該難度嘅題目，已自動切換做全部難度！', 'info');
         filtered = g.category === 'ALL' ? [...GK_QUIZ_BANK] : GK_QUIZ_BANK.filter(q => q.cat === g.category);
       }
-      const picked = filtered.sort(() => Math.random() - 0.5).slice(0, g.count);
+      // Fisher-Yates shuffle questions, then Fisher-Yates shuffle each question's A/B/C/D options so answers are uniformly distributed across A/B/C/D
+      const poolCopy = [...filtered];
+      for (let i = poolCopy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [poolCopy[i], poolCopy[j]] = [poolCopy[j], poolCopy[i]];
+      }
+      const shuffleOptions = (q) => {
+        const items = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correct }));
+        for (let i = items.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [items[i], items[j]] = [items[j], items[i]];
+        }
+        return {
+          ...q,
+          options: items.map(it => it.text),
+          correct: items.findIndex(it => it.isCorrect)
+        };
+      };
+      const picked = poolCopy.slice(0, g.count).map(shuffleOptions);
       g.deck = picked.sort((a, b) => a.level - b.level);
       resetGameSession('gkquiz');
       g.index = 0;
